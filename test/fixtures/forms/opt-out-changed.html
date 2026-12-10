@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: the same opt out form after a redesign</title>
+</head>
+<body>
+<!-- Synthetic fixture: opt-out-basic.html after the provider rebuilt its page. Every id changed, so the old recipe must not match. -->
+<main>
+  <h1>Privacy request</h1>
+  <form id="privacy-request" action="/submit" method="post" novalidate>
+    <label for="contact-name">Your name</label>
+    <input id="contact-name" name="name" autocomplete="name">
+    <label for="contact-email">Email address</label>
+    <input id="contact-email" name="contact" type="email">
+    <label for="details">Details of your request</label>
+    <textarea id="details" name="details"></textarea>
+    <button type="submit" class="btn-primary">Submit</button>
+  </form>
+  <p id="thanks" hidden>Thanks, we have your request.</p>
+</main>
+<script>
+  window.__submissions = [];
+  document.getElementById("privacy-request").addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.__submissions.push({ email: e.target.contact.value });
+    e.target.hidden = true;
+    document.getElementById("thanks").hidden = false;
+  });
+</script>
+</body>
+</html>

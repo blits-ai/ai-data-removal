@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: opt out form with Cloudflare Turnstile</title>
+</head>
+<body>
+<!-- Synthetic fixture: a Turnstile widget as the page markup shows it, without the Cloudflare script. The tool only detects it. -->
+<form id="optout-form" action="/submit" method="post" novalidate>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email">
+  <div class="cf-turnstile" data-sitekey="0x4AAAAAAAFixtureTurnstileKey" data-action="optout" data-callback="onTurnstile"></div>
+  <p id="error" hidden>Please wait for the check to finish.</p>
+  <button type="submit" id="send">Opt out</button>
+</form>
+<p id="done" hidden>Your request has been received.</p>
+<script>
+  window.__submissions = [];
+  window.onTurnstile = function () {};
+  document.getElementById("optout-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var field = e.target.querySelector('[name="cf-turnstile-response"]');
+    if (!field || !field.value) { document.getElementById("error").hidden = false; return; }
+    window.__submissions.push({ email: e.target.email.value });
+    e.target.hidden = true;
+    document.getElementById("done").hidden = false;
+  });
+</script>
+</body>
+</html>

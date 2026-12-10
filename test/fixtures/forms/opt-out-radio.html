@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: privacy request with a radio group</title>
+</head>
+<body>
+<!-- Synthetic fixture for the ai-data-removal tests: no recipe exists for this form, so it is filled from a field mapping. Not a real provider. -->
+<main>
+  <h1>Your privacy rights</h1>
+  <form id="rights" action="/submit" method="post" novalidate>
+    <label for="fullname">Full name</label>
+    <input id="fullname" name="fullname" required>
+    <label for="mail">Email address</label>
+    <input id="mail" name="mail" type="email" required>
+    <fieldset>
+      <legend>What would you like us to do?</legend>
+      <label><input type="radio" name="request" value="access"> Send me a copy of my data</label>
+      <label><input type="radio" name="request" value="erase"> Delete my data</label>
+      <label><input type="radio" name="request" value="correct"> Correct my data</label>
+    </fieldset>
+    <label for="where">Country of residence</label>
+    <select id="where" name="where">
+      <option value="">Please choose</option>
+      <option value="us">United States</option>
+      <option value="nl">Netherlands</option>
+    </select>
+    <label for="details">Tell us more</label>
+    <textarea id="details" name="details"></textarea>
+    <label><input type="checkbox" name="own" id="own" required> I am the person this request is about</label>
+    <label><input type="checkbox" name="marketing" id="marketing"> Keep me informed about offers</label>
+    <button type="submit">Submit</button>
+  </form>
+</main>
+<script>
+  window.__submissions = [];
+  document.getElementById("rights").addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.__submissions.push({ name: e.target.fullname.value });
+  });
+</script>
+</body>
+</html>

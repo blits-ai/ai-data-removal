@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/blits-ai/ai-data-removal/main/data/providers.schema.json",
+  "title": "AI Data Removal provider registry",
+  "description": "B2B contact databases and data vendors, with the address or form where a person asks them to delete their personal data. Every fact carries the link to the provider's own page that states it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "updated", "license", "source", "providers"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "updated": { "type": "string", "format": "date", "description": "The day the list last changed (YYYY-MM-DD)." },
+    "license": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "format": "uri" },
+    "providers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/provider" } }
+  },
+  "$defs": {
+    "countryCode": { "type": "string", "pattern": "^[A-Z]{2}$" },
+    "httpsUrl": { "type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 2000 },
+    "nullableText": { "type": ["string", "null"], "minLength": 1 },
+    "sourcedFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "sourceUrl"],
+      "properties": {
+        "text": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "sourceUrl": { "$ref": "#/$defs/httpsUrl" }
+      }
+    },
+    "selector": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "formField": {
+      "enum": ["first_name", "last_name", "full_name", "company", "country_name", "country_code", "linkedin_url", "email", "phone", "request_text"]
+    },
+    "recipeStep": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "selector", "field"],
+          "properties": {
+            "action": { "enum": ["fill", "select"] },
+            "selector": { "$ref": "#/$defs/selector" },
+            "field": { "$ref": "#/$defs/formField" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "selector", "value"],
+          "properties": {
+            "action": { "const": "select_value" },
+            "selector": { "$ref": "#/$defs/selector" },
+            "value": { "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "selector"],
+          "properties": {
+            "action": { "enum": ["check", "click", "wait_for"] },
+            "selector": { "$ref": "#/$defs/selector" }
+          }
+        }
+      ]
+    },
+    "formRecipe": {
+      "type": "object",
+      "description": "A tested description of the provider's web form. The tool fills it in and never presses submitSelector.",
+      "additionalProperties": false,
+      "required": ["version", "url", "formSelector", "steps", "captcha", "submitSelector", "success"],
+      "properties": {
+        "version": { "const": 1 },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "formSelector": { "$ref": "#/$defs/selector" },
+        "steps": { "type": "array", "minItems": 1, "maxItems": 40, "items": { "$ref": "#/$defs/recipeStep" } },
+        "captcha": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "siteKeySelector"],
+          "properties": {
+            "kind": { "enum": ["none", "recaptcha_v2", "recaptcha_v3", "hcaptcha", "turnstile", "other"] },
+            "siteKeySelector": { "type": ["string", "null"], "maxLength": 300 }
+          }
+        },
+        "submitSelector": { "$ref": "#/$defs/selector" },
+        "success": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["textIncludes", "urlIncludes"],
+          "properties": {
+            "textIncludes": { "type": "array", "maxItems": 10, "items": { "type": "string", "minLength": 2, "maxLength": 200 } },
+            "urlIncludes": { "type": ["string", "null"], "maxLength": 500 }
+          }
+        }
+      }
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug", "name", "seoName", "legalEntity", "countryCode", "group", "tier", "namedBy", "channel",
+        "privacyEmail", "privacyEmailSourceUrl", "formUrl", "formSourceUrl", "subjectPrefix",
+        "confirmationMode", "hasCaptcha", "euRepresentative", "ukRepresentative", "holdsOwnDatabase",
+        "dataSources", "comesBack", "regions", "trustedDomains", "formRecipe", "formRecipeNote", "checkedOn"
+      ],
+      "properties": {
+        "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 80 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "seoName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "legalEntity": { "$ref": "#/$defs/nullableText" },
+        "countryCode": { "anyOf": [{ "$ref": "#/$defs/countryCode" }, { "type": "null" }], "description": "Where the provider is established. Decides, with where the person lives, whether the GDPR text is sent." },
+        "group": { "enum": ["contact_database", "data_source"], "description": "contact_database: a database sales tools search; data_source: a vendor that supplies such databases." },
+        "tier": { "enum": [1, 2, 3, null], "description": "How many sales tools name it as a source: 1 (five or more), 2 (two to four), 3 (one)." },
+        "namedBy": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "channel": { "enum": ["mail", "form", "both"], "description": "How the provider takes a request: by mail, only by its web form, or both." },
+        "privacyEmail": { "anyOf": [{ "type": "string", "format": "email", "maxLength": 254 }, { "type": "null" }] },
+        "privacyEmailSourceUrl": { "anyOf": [{ "$ref": "#/$defs/httpsUrl" }, { "type": "null" }] },
+        "formUrl": { "anyOf": [{ "$ref": "#/$defs/httpsUrl" }, { "type": "null" }] },
+        "formSourceUrl": { "anyOf": [{ "$ref": "#/$defs/httpsUrl" }, { "type": "null" }] },
+        "subjectPrefix": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 120 }, { "type": "null" }], "description": "Text the provider wants at the start of the subject." },
+        "confirmationMode": { "enum": ["none", "link_to_person", "link_to_us"], "description": "link_to_person: the provider mails the person a link to open before it acts." },
+        "hasCaptcha": { "type": "boolean", "description": "True when the form page carries a captcha or bot check of any kind, visible or not." },
+        "euRepresentative": { "$ref": "#/$defs/nullableText" },
+        "ukRepresentative": { "$ref": "#/$defs/nullableText" },
+        "holdsOwnDatabase": { "enum": ["yes", "no", "unclear"] },
+        "dataSources": { "type": "array", "items": { "$ref": "#/$defs/sourcedFact" } },
+        "comesBack": { "type": "array", "items": { "$ref": "#/$defs/sourcedFact" } },
+        "regions": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/countryCode" }, "description": "When not empty: the only countries the provider's data covers." },
+        "trustedDomains": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}(/[^\\s]*)?$", "maxLength": 300 },
+          "description": "The provider's own domains. On a shared form host only an entry with the provider's own path counts."
+        },
+        "formRecipe": { "anyOf": [{ "$ref": "#/$defs/formRecipe" }, { "type": "null" }] },
+        "formRecipeNote": { "$ref": "#/$defs/nullableText" },
+        "checkedOn": { "type": "string", "format": "date", "description": "The day the entry was checked on the provider's own site." }
+      }
+    }
+  }
+}

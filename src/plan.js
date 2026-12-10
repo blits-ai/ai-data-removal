@@ -1,0 +1,64 @@
+/**
+ * The plan: which providers a profile leads to, and how each is reached.
+ *
+ *   mail       the provider takes mail (channel mail or both, with a
+ *              privacyEmail): one mail from the person's own mailbox
+ *   form       the provider only takes its web form (channel form)
+ *   both       the provider takes mail and has a form; the mail is sent, the
+ *              form is optional (`forms --include-both`)
+ *
+ * A provider limited to regions that cover none of the person's countries is
+ * left out (see ./jurisdiction.js).
+ */
+
+import { isRegionLeftOut, personCountries, requestJurisdiction } from "./jurisdiction.js"
+
+/**
+ * @typedef {Object} PlanItem
+ * @property {import("./registry.js").Provider} provider
+ * @property {"gdpr" | "plain"} textKind
+ * @property {boolean} leftOut      true when the region rule leaves it out
+ * @property {boolean} mail         a mail goes out
+ * @property {boolean} formOnly     the form is the only way
+ * @property {boolean} formOptional the provider also has a form besides mail
+ */
+
+/**
+ * @param {import("./profile.js").Profile} profile
+ * @param {import("./registry.js").Provider[]} providers
+ * @returns {PlanItem[]}
+ */
+export function buildPlan(profile, providers) {
+  const countries = personCountries(profile)
+  return providers.map((provider) => {
+    const leftOut = isRegionLeftOut(provider.regions, countries)
+    const takesMail = (provider.channel === "mail" || provider.channel === "both") && Boolean(provider.privacyEmail)
+    const hasForm = (provider.channel === "form" || provider.channel === "both") && Boolean(provider.formUrl)
+    return {
+      provider,
+      textKind: requestJurisdiction(profile.countryCode, provider.countryCode),
+      leftOut,
+      mail: !leftOut && takesMail,
+      formOnly: !leftOut && !takesMail && hasForm,
+      formOptional: !leftOut && takesMail && hasForm,
+    }
+  })
+}
+
+/**
+ * The counts a person sees before anything goes out.
+ * @param {PlanItem[]} plan
+ */
+export function planCounts(plan) {
+  const count = (fn) => plan.filter(fn).length
+  return {
+    providers: plan.length,
+    leftOut: count((i) => i.leftOut),
+    mails: count((i) => i.mail),
+    mailsGdpr: count((i) => i.mail && i.textKind === "gdpr"),
+    mailsPlain: count((i) => i.mail && i.textKind === "plain"),
+    formsOnly: count((i) => i.formOnly),
+    formsOnlyWithRecipe: count((i) => i.formOnly && i.provider.formRecipe),
+    formsOptional: count((i) => i.formOptional),
+  }
+}

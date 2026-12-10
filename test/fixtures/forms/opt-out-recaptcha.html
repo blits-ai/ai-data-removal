@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: opt out form with reCAPTCHA v2</title>
+</head>
+<body>
+<!-- Synthetic fixture: a reCAPTCHA v2 widget as the page markup shows it. The Google script is not loaded; the tool only detects the widget and never touches it. -->
+<form id="optout-form" action="/submit" method="post" novalidate>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email">
+  <div class="g-recaptcha" data-sitekey="6LcFixtureSiteKeyForTheToolTests00000000" data-callback="onCaptchaDone"></div>
+  <textarea id="g-recaptcha-response" name="g-recaptcha-response" style="display:none"></textarea>
+  <p id="error" hidden>Please complete the captcha.</p>
+  <button type="submit" id="send">Opt out</button>
+</form>
+<p id="done" hidden>Your request has been received.</p>
+<script>
+  window.__submissions = [];
+  window.__captchaCallback = null;
+  window.onCaptchaDone = function (token) { window.__captchaCallback = token; };
+  document.getElementById("optout-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var token = document.getElementById("g-recaptcha-response").value;
+    if (!token) { document.getElementById("error").hidden = false; return; }
+    window.__submissions.push({ email: e.target.email.value, token: token });
+    e.target.hidden = true;
+    document.getElementById("done").hidden = false;
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: opt out form on two pages</title>
+</head>
+<body>
+<!-- Synthetic fixture: the second page of the form only exists after Next, so the recipe needs a click and a wait_for. -->
+<form id="optout-form" action="/submit" method="post" novalidate>
+  <section id="page-1">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email">
+    <button type="button" id="next">Next</button>
+  </section>
+</form>
+<p id="done" hidden>Request submitted. Your data is removed within 30 days.</p>
+<script>
+  window.__submissions = [];
+  document.getElementById("next").addEventListener("click", function () {
+    var form = document.getElementById("optout-form");
+    document.getElementById("page-1").hidden = true;
+    var page2 = document.createElement("section");
+    page2.id = "page-2";
+    page2.innerHTML =
+      '<label for="type">Request type</label>' +
+      '<select id="type" name="type"><option value="">Choose</option><option value="access">Access</option><option value="erasure">Erasure (delete my data)</option></select>' +
+      '<label for="name">Full name</label><input id="name" name="name">' +
+      '<button type="submit" id="send">Submit request</button>';
+    setTimeout(function () { form.appendChild(page2); }, 150);
+  });
+  document.getElementById("optout-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target;
+    window.__submissions.push({ email: f.querySelector("[name=email]").value, type: f.querySelector("[name=type]").value, name: f.querySelector("[name=name]").value });
+    f.hidden = true;
+    document.getElementById("done").hidden = false;
+  });
+</script>
+</body>
+</html>

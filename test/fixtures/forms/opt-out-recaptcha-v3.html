@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: opt out form on a page with reCAPTCHA v3</title>
+<!-- Synthetic fixture: reCAPTCHA v3 as the page markup shows it. The script tag carries the site key in "render" and is typed as plain text so nothing is fetched. -->
+<script type="text/plain" src="https://www.google.com/recaptcha/api.js?render=6LcFixtureV3SiteKeyForTheToolTests000000"></script>
+</head>
+<body>
+<form id="optout-form" action="/submit" method="post" novalidate>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email">
+  <button type="submit" id="send">Opt out</button>
+</form>
+<!-- The v3 badge: the same anchor frame as a v2 widget, invisible, with the key of the script. A relative address, so it stays a file page. -->
+<div class="grecaptcha-badge"><iframe title="reCAPTCHA" src="./recaptcha/api2/anchor?ar=1&amp;k=6LcFixtureV3SiteKeyForTheToolTests000000&amp;size=invisible"></iframe></div>
+<p id="done" hidden>Your request has been received.</p>
+</body>
+</html>

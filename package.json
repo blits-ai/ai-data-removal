@@ -1,0 +1,53 @@
+{
+  "name": "ai-data-removal",
+  "version": "1.0.0",
+  "description": "Ask B2B contact databases and data vendors to delete your personal data, from your own mailbox and in your own name.",
+  "license": "MIT",
+  "author": "Blits.ai",
+  "homepage": "https://github.com/blits-ai/ai-data-removal#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blits-ai/ai-data-removal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/blits-ai/ai-data-removal/issues"
+  },
+  "keywords": [
+    "gdpr",
+    "privacy",
+    "data-removal",
+    "erasure",
+    "opt-out",
+    "data-broker"
+  ],
+  "type": "module",
+  "bin": {
+    "ai-data-removal": "bin/ai-data-removal.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "data/",
+    "scripts/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bin/ai-data-removal.js",
+    "test": "node --test test/*.test.js",
+    "validate-data": "node scripts/validate-data.js"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.1"
+  },
+  "optionalDependencies": {
+    "playwright-core": "1.65.1"
+  },
+  "devDependencies": {
+    "smtp-server": "3.21.7"
+  }
+}

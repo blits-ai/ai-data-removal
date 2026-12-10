@@ -1,0 +1,20 @@
+AI Data Removal provider registry by Blits.ai
+
+The files in this folder (providers.json and providers.schema.json) are licensed
+under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+You may share and adapt them for any purpose, also commercially, as long as you
+give appropriate credit, provide a link to the license, and indicate if changes
+were made.
+
+Credit it as:
+
+  AI Data Removal provider registry by Blits.ai
+  https://github.com/blits-ai/ai-data-removal
+
+Summary of the license: https://creativecommons.org/licenses/by/4.0/
+Full legal text:        https://creativecommons.org/licenses/by/4.0/legalcode
+
+Each entry links to the provider's own page that states the address or form it
+lists. The registry is provided as is, without warranty that it is complete or
+current.

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: opt out form</title>
+</head>
+<body>
+<!-- Synthetic fixture for the ai-data-removal tests. Not a real provider; nothing leaves this page. -->
+<header><p>Example Data Ltd privacy centre</p></header>
+<main>
+  <h1>Remove my data</h1>
+  <form id="optout-form" action="/submit" method="post" novalidate>
+    <label for="first">First name</label>
+    <input id="first" name="first_name" autocomplete="given-name">
+    <label for="last">Last name</label>
+    <input id="last" name="last_name" autocomplete="family-name">
+    <label for="email">Work email</label>
+    <input id="email" name="email" type="email" value="">
+    <label for="country">Country</label>
+    <select id="country" name="country">
+      <option value="">Choose a country</option>
+      <option value="NL">Netherlands</option>
+      <option value="GB">United Kingdom</option>
+      <option value="DE">Germany</option>
+    </select>
+    <label for="type">What do you want?</label>
+    <select id="type" name="type">
+      <option value="access">Access my data</option>
+      <option value="delete">Delete my data</option>
+    </select>
+    <label for="message">Message</label>
+    <textarea id="message" name="message"></textarea>
+    <label><input id="consent" type="checkbox" name="consent"> I confirm that I may make this request</label>
+    <label><input id="newsletter" type="checkbox" name="newsletter"> Send me the newsletter</label>
+    <input id="website" name="website" type="text" style="display:none" tabindex="-1" autocomplete="off">
+    <p id="error" hidden>Please give an email address and tick the box.</p>
+    <button type="submit" id="send">Send request</button>
+  </form>
+  <p id="done" hidden>Your request has been received. We remove your data within 30 days.</p>
+</main>
+<footer><p>Thank you for visiting Example Data.</p></footer>
+<script>
+  window.__submissions = [];
+  document.getElementById("optout-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target;
+    if (!f.email.value || !f.consent.checked) {
+      document.getElementById("error").hidden = false;
+      return;
+    }
+    window.__submissions.push({
+      first: f.first_name.value,
+      last: f.last_name.value,
+      email: f.email.value,
+      country: f.country.value,
+      type: f.type.value,
+      message: f.message.value
+    });
+    f.hidden = true;
+    document.getElementById("done").hidden = false;
+  });
+</script>
+</body>
+</html>
