@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (2026-12-10)
+
+- Fixed: on Node 24 and newer the tool stopped with "readline was closed" when the answers came from a pipe or a file instead of the keyboard.
+- The tests now also run on Node 24 and 26.
+- `LICENSE` holds the plain MIT text, so GitHub shows the licence; the note on the provider list (CC BY 4.0) stays in the README and in `data/LICENSE`.
+
 ## 1.0.0 (2026-12-10)
 
 The first release.

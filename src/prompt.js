@@ -71,6 +71,21 @@ export function createPrompter(options = {}) {
     }
   })
 
+  /**
+   * Shows the prompt. Piped input can end, and close the interface, while
+   * answers are still buffered; newer Node versions then throw when a closed
+   * interface is asked to prompt, so the text is written directly instead.
+   * @param {string} text
+   */
+  function showPrompt(text) {
+    if (closed || rl.closed) {
+      sink.write(text)
+      return
+    }
+    rl.setPrompt(text)
+    rl.prompt()
+  }
+
   /** @returns {Promise<string | null>} */
   function nextLine() {
     if (buffered.length > 0) return Promise.resolve(buffered.shift())
@@ -80,8 +95,7 @@ export function createPrompter(options = {}) {
 
   async function ask(question, opts = {}) {
     const def = opts.defaultValue ?? ""
-    rl.setPrompt(`${question}${def ? ` [${def}]` : ""} `)
-    rl.prompt()
+    showPrompt(`${question}${def ? ` [${def}]` : ""} `)
     const line = await nextLine()
     if (!terminal) output.write("\n")
     if (line === null) {
@@ -95,8 +109,7 @@ export function createPrompter(options = {}) {
   async function askHidden(question) {
     output.write(`${question} `)
     muted = true
-    rl.setPrompt("")
-    rl.prompt()
+    showPrompt("")
     const line = await nextLine()
     muted = false
     output.write("\n")
