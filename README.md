@@ -6,6 +6,8 @@ It keeps a log on your computer, so you can stop at any time and continue later.
 
 Blits.ai maintains the list of companies and the tool. Nothing goes through Blits.ai: no data, no mail, no telemetry.
 
+Prefer to write to one company by hand? [blits.ai/ai-data-removal](https://www.blits.ai/ai-data-removal) has a page per company with its privacy address or removal form and a request text to copy, and the same list as [open data](https://www.blits.ai/ai-data-removal/open-data).
+
 ## What it does not do
 
 - It does not send anything without your confirmation. Every sending step is a dry run until you say yes.
