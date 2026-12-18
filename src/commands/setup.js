@@ -91,6 +91,9 @@ export async function setupCommand(ctx) {
   io.say("")
   io.say(`Saved. ${fullName(p)}, living in ${countryName(p.countryCode)}${p.workCountryCodes.length ? `, working in ${p.workCountryCodes.map(countryName).join(", ")}` : ""}.`)
   io.say(`Addresses to remove: ${p.emails.join(", ")}`)
+  if (p.emails.length > 1) {
+    io.say("Every request names all of these, but goes out from one mailbox. A few companies want a confirmation or a request from each address itself; the tool tells you which.")
+  }
   io.say('Next: "ai-data-removal preview" shows what would be sent, without sending anything.')
   return p
 }

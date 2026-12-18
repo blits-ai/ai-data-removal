@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: opt out by email address only</title>
+</head>
+<body>
+<!-- Synthetic fixture for the ai-data-removal tests. Not a real provider; nothing leaves this page. -->
+<main>
+  <h1>Remove your data</h1>
+  <form id="optout" novalidate>
+    <label for="optout-email">Your email address</label>
+    <input id="optout-email" type="email" required>
+    <button type="submit">Email me a verification link</button>
+  </form>
+  <p id="done" hidden>Check your email. We sent a verification link to your address.</p>
+</main>
+<script>
+  // The fixture keeps what was sent in the window name, which survives nothing but this tab, and on the page.
+  window.__submissions = [];
+  document.getElementById("optout").addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.__submissions.push({ email: document.getElementById("optout-email").value });
+    e.target.hidden = true;
+    document.getElementById("done").hidden = false;
+  });
+</script>
+</body>
+</html>

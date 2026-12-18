@@ -102,6 +102,99 @@ export const TEXTS = Object.freeze({
   }),
 })
 
+/**
+ * The follow up texts: what the tool answers, in the person's name, when a
+ * provider reacts to the request with a standard hurdle. One fixed text per
+ * hurdle, so every word that goes out can be read here; no model writes them.
+ *
+ *   use_form        the provider points to its web form and that form cannot
+ *                   be sent by the tool (a captcha, a field the profile lacks)
+ *   needs_identity  the provider asks for proof of identity
+ *   needs_details   the provider asks which address or profile is meant
+ *
+ * @type {Record<"use_form" | "needs_identity" | "needs_details", Record<TextKind, string>>}
+ */
+export const REPLY_TEXTS = Object.freeze({
+  use_form: Object.freeze({
+    gdpr: [
+      "Dear {provider_name} privacy team,",
+      "",
+      "Thank you for your answer. You point me to a web form. I made my request by email, with every detail you need to find my record, and I ask you to act on it as it stands.",
+      "",
+      "Under Article 12(2) of the GDPR you must make it easy for me to use my rights. My request is valid as I sent it, and the one month of Article 12(3) runs from the day you received it.",
+      "",
+      "My details again:",
+      "",
+      ...DETAILS,
+      "",
+      "Please confirm the erasure by replying to this email.",
+      "",
+      ...SIGN_OFF,
+    ].join("\n"),
+    plain: [
+      "Dear {provider_name} privacy team,",
+      "",
+      "Thank you for your answer. You point me to a web form. I made my request by email, with every detail you need to find my record. Please act on it as it stands, or tell me exactly which detail is missing.",
+      "",
+      "My details again:",
+      "",
+      ...DETAILS,
+      "",
+      "Please confirm the deletion by replying to this email.",
+      "",
+      ...SIGN_OFF,
+    ].join("\n"),
+  }),
+  needs_identity: Object.freeze({
+    gdpr: [
+      "Dear {provider_name} privacy team,",
+      "",
+      "Thank you for your answer. You ask me to show who I am. I am the person this data is about, and I write to you from my own mailbox. These are my details:",
+      "",
+      ...DETAILS,
+      "",
+      "I do not send a copy of an identity document. Article 12(6) of the GDPR lets you ask for more information only where you have reasonable doubts about who I am, and Article 5(1)(c) only for what is needed. You hold my name and contact details, and the details above are enough to find my record and erase it. If one specific detail is still missing, tell me which one.",
+      "",
+      ...SIGN_OFF,
+    ].join("\n"),
+    plain: [
+      "Dear {provider_name} privacy team,",
+      "",
+      "Thank you for your answer. You ask me to show who I am. I am the person this data is about, and I write to you from my own mailbox. These are my details:",
+      "",
+      ...DETAILS,
+      "",
+      "I do not send a copy of an identity document: the details above are enough to find my record and delete it. If one specific detail is still missing, tell me which one.",
+      "",
+      ...SIGN_OFF,
+    ].join("\n"),
+  }),
+  needs_details: Object.freeze({
+    gdpr: [
+      "Dear {provider_name} privacy team,",
+      "",
+      "Thank you for your answer. These are the details to find my record. Please erase every record that matches any of them:",
+      "",
+      ...DETAILS,
+      "",
+      "If you need one more specific detail, tell me which one. Please confirm the erasure by replying to this email.",
+      "",
+      ...SIGN_OFF,
+    ].join("\n"),
+    plain: [
+      "Dear {provider_name} privacy team,",
+      "",
+      "Thank you for your answer. These are the details to find my record. Please delete every record that matches any of them:",
+      "",
+      ...DETAILS,
+      "",
+      "If you need one more specific detail, tell me which one. Please confirm the deletion by replying to this email.",
+      "",
+      ...SIGN_OFF,
+    ].join("\n"),
+  }),
+})
+
 const PLACEHOLDER_RE = /\{([a-z_]+)\}/g
 
 /** The placeholder names a template uses, in order, without repeats. */

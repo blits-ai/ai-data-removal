@@ -16,8 +16,9 @@
  *   --retry-refused try again the addresses a provider's server refused
  */
 
-import { InputEndedError } from "../prompt.js"
-import { readEntries, sentInLastDay } from "../log.js"
+import { InputEndedError, cleanPastedSecret } from "../prompt.js"
+import { closedSlugs } from "../inbox/engine.js"
+import { appendEntry, readEntries, sentInLastDay } from "../log.js"
 import { buildRequestMail } from "../mail/build.js"
 import { mailsToSend, parsePacing, sendPaced, sendTestMail } from "../mail/sender.js"
 import { SMTP_PRESETS, createTransport, explainSmtpError, guessPreset } from "../mail/smtp.js"
@@ -96,6 +97,24 @@ export async function resolveMailSettings(ctx, profile) {
 }
 
 /**
+ * One line in runs.jsonl per send run, so "status" can say why the last run
+ * stopped even when nobody was watching the terminal.
+ * @param {import("./common.js").CommandContext} ctx
+ * @param {{ sent: number, refused: number, stoppedBy: null | "daily_limit" | import("../mail/smtp.js").SmtpProblem }} result
+ */
+export function recordRun(ctx, result) {
+  const stop = result.stoppedBy
+  appendEntry(ctx.files.runLog, {
+    command: "send",
+    sent: result.sent,
+    refused: result.refused,
+    stopped: stop === null ? null : stop === "daily_limit" ? "daily_limit" : stop.kind,
+    message: stop && stop !== "daily_limit" ? stop.message : null,
+    at: ctx.now().toISOString(),
+  })
+}
+
+/**
  * @param {import("./common.js").CommandContext} ctx
  */
 export async function sendCommand(ctx) {
@@ -112,7 +131,8 @@ export async function sendCommand(ctx) {
   const entries = readEntries(files.sentLog)
 
   const settings = await resolveMailSettings(ctx, profile)
-  const mails = plan.filter((i) => i.mail).map((i) => buildRequestMail(profile, i, settings.from))
+  const closedBefore = closedSlugs(readEntries(files.inboxLog))
+  const mails = plan.filter((i) => i.mail && !closedBefore.has(i.provider.slug)).map((i) => buildRequestMail(profile, i, settings.from))
   const { todo, alreadySent, refused } = mailsToSend(mails, entries, { retryRefused: flags["retry-refused"] === true })
 
   io.say("")
@@ -136,7 +156,7 @@ export async function sendCommand(ctx) {
     return { sent: 0, dryRun: false }
   }
 
-  let password = env.AI_DATA_REMOVAL_SMTP_PASSWORD ?? ""
+  let password = cleanPastedSecret(env.AI_DATA_REMOVAL_SMTP_PASSWORD)
   if (password) io.say("Using the password from AI_DATA_REMOVAL_SMTP_PASSWORD.")
   else {
     try {
@@ -191,9 +211,11 @@ export async function sendCommand(ctx) {
         if (e.type === "sent") io.say(`  ${e.index + 1}/${e.total} sent to ${e.mail.providerName} <${e.mail.to}>`)
         if (e.type === "wait") io.say(`  waiting ${Math.round(e.ms / 1000)} seconds before ${e.next}`)
         if (e.type === "refused") io.say(`  ${e.mail.providerName} <${e.mail.to}>: ${e.problem.message} ${e.problem.advice}`)
+        if (e.type === "retry") io.say(`  ${e.problem.message} Trying ${e.mail.providerName} again in ${Math.round(e.ms / 1000)} seconds (try ${e.attempt} of ${e.of}).`)
         if (e.type === "daily_limit") io.say(`  The daily maximum is reached. ${plural(e.left, "mail is", "mails are")} left for tomorrow.`)
       },
     })
+    recordRun(ctx, { sent: result.sent, refused: result.refused, stoppedBy: result.stoppedBy })
     io.say("")
     io.say(`${plural(result.sent, "mail", "mails")} sent in this run.`)
     if (result.stoppedBy && result.stoppedBy !== "daily_limit") {
@@ -205,6 +227,7 @@ export async function sendCommand(ctx) {
   } catch (err) {
     if (err instanceof InputEndedError || err instanceof UserError) throw err
     const problem = explainSmtpError(err, settings.preset)
+    recordRun(ctx, { sent: 0, refused: 0, stoppedBy: problem })
     io.say(`The mail could not be sent. ${problem.message}`)
     io.say(problem.advice)
     return { sent: 0, dryRun: false, stoppedBy: problem }

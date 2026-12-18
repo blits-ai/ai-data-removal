@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: a star marks the required fields</title>
+</head>
+<body>
+<!-- Synthetic fixture for the ai-data-removal tests. Not a real provider; nothing leaves this page. -->
+<main>
+  <h1>Data removal</h1>
+  <form id="removal">
+    <label for="job">Job title *</label>
+    <input id="job" name="job">
+    <label for="full">Full name *</label>
+    <input id="full" name="fullName">
+    <label for="mail">Email</label>
+    <input id="mail" name="mail" type="email">
+    <button type="submit">Submit</button>
+  </form>
+</main>
+<script>
+  window.__submissions = [];
+  document.getElementById("removal").addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.__submissions.push({ email: document.getElementById("mail").value });
+  });
+</script>
+</body>
+</html>

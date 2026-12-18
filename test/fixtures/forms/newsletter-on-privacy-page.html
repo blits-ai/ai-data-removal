@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: opt out page whose only form is the newsletter box</title>
+</head>
+<body>
+<!-- Synthetic fixture for the ai-data-removal tests. Not a real provider; nothing leaves this page. -->
+<main>
+  <h1>Opt out of our database</h1>
+  <p>To remove your data, write to our privacy team.</p>
+</main>
+<footer>
+  <form id="news">
+    <p>Stay up to date. By signing up you agree to our privacy policy.</p>
+    <label for="news-email">Email</label>
+    <input id="news-email" type="email" required>
+    <button type="submit">Submit</button>
+  </form>
+</footer>
+<script>
+  window.__submissions = [];
+  document.getElementById("news").addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.__submissions.push({ email: document.getElementById("news-email").value });
+  });
+</script>
+</body>
+</html>

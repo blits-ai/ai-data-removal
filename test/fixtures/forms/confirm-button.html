@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: the page behind a confirmation link</title>
+</head>
+<body>
+<!-- Synthetic fixture for the ai-data-removal tests. Not a real provider; nothing leaves this page. -->
+<header><a href="#">Log in</a> <button type="button" id="cookies">Accept all cookies</button></header>
+<main>
+  <h1>One more step</h1>
+  <p id="ask">Press the button to go on with your data removal.</p>
+  <button type="button" id="go">Confirm removal</button>
+  <p id="done" hidden>Thank you for confirming. Your request has been received and we will remove your data.</p>
+</main>
+<script>
+  window.__confirmed = 0;
+  document.getElementById("go").addEventListener("click", function () {
+    window.__confirmed++;
+    document.getElementById("ask").hidden = true;
+    document.getElementById("go").hidden = true;
+    document.getElementById("done").hidden = false;
+  });
+</script>
+</body>
+</html>

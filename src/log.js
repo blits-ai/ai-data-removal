@@ -47,13 +47,14 @@ export function sentSlugs(entries) {
 
 /**
  * The slugs whose last mail attempt was refused for good by the provider's
- * mail server (a wrong or closed address): skipped until --retry-failed.
+ * mail server, or came back as undeliverable (a wrong or closed address):
+ * skipped until --retry-refused.
  * @param {Array<Record<string, any>>} entries
  */
 export function refusedSlugs(entries) {
   const last = new Map()
   for (const e of entries) if (typeof e.slug === "string") last.set(e.slug, e)
-  return new Set([...last.values()].filter((e) => e.status === "refused").map((e) => e.slug))
+  return new Set([...last.values()].filter((e) => e.status === "refused" || e.status === "bounced").map((e) => e.slug))
 }
 
 /**

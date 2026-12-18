@@ -10,6 +10,7 @@
  * and only ever goes into the Authorization header of this one request.
  */
 
+import { CLASSIFY_PROMPT, CLASSIFY_SCHEMA } from "../inbox/classify.js"
 import { MAPPING_SCHEMA } from "./mapping.js"
 
 export const OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
@@ -60,6 +61,30 @@ export function buildOpenAiRequest({ model, form, profileFields }) {
   }
 }
 
+/**
+ * The request for one answer of a provider (see ../inbox/classify.js, which
+ * builds the input with the person's own details replaced by markers).
+ * @param {{ model: string, input: unknown }} options
+ */
+export function buildClassifyRequest({ model, input }) {
+  return {
+    url: OPENAI_CHAT_URL,
+    body: {
+      model,
+      store: false,
+      reasoning_effort: "low",
+      messages: [
+        { role: "system", content: CLASSIFY_PROMPT },
+        { role: "user", content: JSON.stringify(input) },
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: { name: "reply_classification", strict: true, schema: CLASSIFY_SCHEMA },
+      },
+    },
+  }
+}
+
 export class AiError extends Error {
   constructor(message) {
     super(message)
@@ -87,39 +112,46 @@ export function createOpenAiProvider(options) {
   const fetchImpl = options.fetchImpl ?? globalThis.fetch
   const timeoutMs = options.timeoutMs ?? 90_000
 
+  /** One request, one JSON answer. */
+  async function post({ url, body }, what) {
+    let res
+    try {
+      res = await fetchImpl(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      })
+    } catch (err) {
+      throw new AiError(`OpenAI could not be reached (${err?.name === "TimeoutError" ? "no answer in time" : "network error"}).`)
+    }
+    const text = await res.text()
+    let json = null
+    try {
+      json = JSON.parse(text)
+    } catch {
+      json = null
+    }
+    if (!res.ok) throw new AiError(explainStatus(res.status, json?.error?.message ? String(json.error.message).slice(0, 200) : ""))
+    const message = json?.choices?.[0]?.message
+    if (message?.refusal) throw new AiError(`The model declined to ${what}.`)
+    const content = message?.content
+    if (typeof content !== "string") throw new AiError("OpenAI sent an answer without content.")
+    try {
+      return JSON.parse(content)
+    } catch {
+      throw new AiError("OpenAI sent an answer that is not JSON.")
+    }
+  }
+
   return {
     name: "openai",
     model,
     async proposeFieldMapping({ form, profileFields }) {
-      const { url, body } = buildOpenAiRequest({ model, form, profileFields })
-      let res
-      try {
-        res = await fetchImpl(url, {
-          method: "POST",
-          headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(timeoutMs),
-        })
-      } catch (err) {
-        throw new AiError(`OpenAI could not be reached (${err?.name === "TimeoutError" ? "no answer in time" : "network error"}).`)
-      }
-      const text = await res.text()
-      let json = null
-      try {
-        json = JSON.parse(text)
-      } catch {
-        json = null
-      }
-      if (!res.ok) throw new AiError(explainStatus(res.status, json?.error?.message ? String(json.error.message).slice(0, 200) : ""))
-      const message = json?.choices?.[0]?.message
-      if (message?.refusal) throw new AiError("The model declined to map this form.")
-      const content = message?.content
-      if (typeof content !== "string") throw new AiError("OpenAI sent an answer without content.")
-      try {
-        return JSON.parse(content)
-      } catch {
-        throw new AiError("OpenAI sent an answer that is not JSON.")
-      }
+      return await post(buildOpenAiRequest({ model, form, profileFields }), "map this form")
+    },
+    async classifyReply(input) {
+      return await post(buildClassifyRequest({ model, input }), "read this answer")
     },
   }
 }

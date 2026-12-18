@@ -9,7 +9,8 @@
  *      field list; otherwise, or when either fails, not at all.
  *   3. Print every value the person still has to enter, with its label.
  *   4. The person looks over the form, passes any captcha themselves and
- *      presses the page's own button. The tool never presses it.
+ *      presses the page's own button. In this step the tool never presses
+ *      it (the autopilot's own way is in ./auto.js).
  *   5. Ask the person whether the form went through, and log the answer.
  */
 

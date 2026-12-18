@@ -5,9 +5,11 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
+import { autopilotCommand } from "./commands/autopilot.js"
 import { UserError } from "./commands/common.js"
 import { formsCommand } from "./commands/forms.js"
 import { guidedCommand } from "./commands/guided.js"
+import { handledCommand } from "./commands/handled.js"
 import { listCommand } from "./commands/list.js"
 import { previewCommand } from "./commands/preview.js"
 import { sendCommand } from "./commands/send.js"
@@ -18,12 +20,14 @@ import { PACKAGE_ROOT, homeFiles, resolveHome } from "./paths.js"
 import { InputEndedError, createPrompter } from "./prompt.js"
 
 const COMMANDS = {
+  autopilot: autopilotCommand,
   setup: setupCommand,
   list: listCommand,
   preview: previewCommand,
   send: sendCommand,
   forms: formsCommand,
   status: statusCommand,
+  handled: handledCommand,
   "update-data": updateDataCommand,
 }
 
@@ -60,6 +64,16 @@ const OPTIONS = {
   browser: { type: "string" },
   model: { type: "string" },
   "no-ai": { type: "boolean" },
+  // autopilot
+  once: { type: "boolean" },
+  install: { type: "boolean" },
+  uninstall: { type: "boolean" },
+  every: { type: "string" },
+  "no-forms": { type: "boolean" },
+  "no-replies": { type: "boolean" },
+  headed: { type: "boolean" },
+  // handled
+  closed: { type: "boolean" },
 }
 
 export const HELP = `ai-data-removal: ask B2B contact databases and data vendors to delete your personal data,
@@ -70,6 +84,11 @@ Usage: ai-data-removal [command] [options]
 Without a command, a guided run takes you through every step.
 
 Commands:
+  autopilot      the tool does it all: sends the requests, reads the answers in your mailbox,
+                 answers standard questions, opens confirmation links, sends the web forms it can
+                   --install (go on by itself in the background)  --uninstall  --every 60 (minutes)
+                   --once  --yes  --no-forms  --no-replies  --no-ai  --headed
+                   --dry-run (read the answers and say what the tool would do, nothing more)
   setup          your name, the addresses to remove, your country (saved on this computer)
   list           the providers and how each is reached
                    --channel mail|form|both  --country XX  --search text  --mine  --json
@@ -84,6 +103,8 @@ Commands:
                    --include-both  --again  --only slug,slug  --browser chrome|msedge
                    --model gpt-6-luna  --no-ai
   status         what went out, when, and what is still to do
+  handled        tell the tool what you did yourself, so status no longer lists it as left for you
+                   --only slug,slug  --closed (they removed your data or hold none)
   update-data    download the latest provider list from GitHub
 
 Options for every command:
@@ -93,7 +114,7 @@ Options for every command:
 
 Environment:
   AI_DATA_REMOVAL_SMTP_PASSWORD   the app password of your mailbox (otherwise asked, hidden)
-  OPENAI_API_KEY                  your OpenAI key, for the optional AI step in forms
+  OPENAI_API_KEY                  your OpenAI key, for the optional AI step (forms and answers)
   AI_DATA_REMOVAL_MODEL           the AI model (default gpt-6-luna)
 `
 

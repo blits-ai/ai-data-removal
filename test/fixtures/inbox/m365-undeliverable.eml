@@ -1,0 +1,114 @@
+Received: from AM9PR02MB7781.eurprd02.prod.outlook.com (2603:10a6:20b:3e1::9) by
+ AM0PR02MB1234.eurprd02.prod.outlook.com with HTTPS; Thu, 10 Dec 2026 10:02:12
+ +0000
+MIME-Version: 1.0
+From: Microsoft Outlook
+	<MicrosoftExchange329e71ec88ae4615bbc36ab6ce41109e@example.com>
+To: <alex.examplestone@example.com>
+Date: Thu, 10 Dec 2026 10:02:12 +0000
+Content-Type: multipart/report; report-type=delivery-status;
+	boundary="ac5b2e18-0f4d-4a0e-9b1c-7d3e6f2a1b90"
+X-MS-Exchange-Message-Is-Ndr:
+Content-Language: en-US
+Message-ID:
+ <0c1d7e3a-5b2f-4c8e-a9d1-3f4e5a6b7c8d@AM0PR02MB1234.eurprd02.prod.outlook.com>
+In-Reply-To: <b81f2c44-9e07-4a3d-b5c6-1d2e3f4a5b6c@example.com>
+References: <b81f2c44-9e07-4a3d-b5c6-1d2e3f4a5b6c@example.com>
+Thread-Topic: Request to erase my personal data under Article 17 GDPR
+Thread-Index: AQHbSZx3k4FfP0zLQkWEXAMPLEONLY==
+Subject: Undeliverable: Request to erase my personal data under Article 17
+ GDPR
+Auto-Submitted: auto-replied
+X-MS-Exchange-Organization-SCL: -1
+X-MS-Has-Attach: yes
+
+--ac5b2e18-0f4d-4a0e-9b1c-7d3e6f2a1b90
+Content-Type: multipart/alternative; differences=Content-Type;
+	boundary="a1c2e3f4-5b6d-4e8f-9a0b-1c2d3e4f5a6b"
+
+--a1c2e3f4-5b6d-4e8f-9a0b-1c2d3e4f5a6b
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: quoted-printable
+
+Your message to dpo@closedvendor.example couldn't be delivered.
+
+dpo wasn't found at closedvendor.example.
+
+alex.examplestone   Office 365     dpo
+Action Required                    Recipient
+
+Unknown To address
+
+How to Fix It
+The address may be misspelled or may not exist. Try one or more of the follow=
+ing:
+
+  *   Send the message again following these steps: In Outlook, open this no=
+n-delivery report (NDR) and choose Send Again from the Report ribbon. In Outl=
+ook on the web, select this NDR, then select the link "To send this message a=
+gain, click here." Then delete and retype the entire recipient address.
+
+Was this helpful? Send feedback to Microsoft<https://go.microsoft.com/fwlink/=
+?LinkId=3D525920>.
+
+Diagnostic information for administrators:
+
+Generating server: AM0PR02MB1234.eurprd02.prod.outlook.com
+
+dpo@closedvendor.example
+Remote server returned '550 5.1.10 RESOLVER.ADR.RecipientNotFound; Recipient=
+ not found by SMTP address lookup'
+
+Original message headers:
+
+From: Alex Examplestone <alex.examplestone@example.com>
+To: dpo@closedvendor.example
+Subject: Request to erase my personal data under Article 17 GDPR
+Message-ID: <b81f2c44-9e07-4a3d-b5c6-1d2e3f4a5b6c@example.com>
+Date: Thu, 10 Dec 2026 10:02:09 +0000
+
+--a1c2e3f4-5b6d-4e8f-9a0b-1c2d3e4f5a6b
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: quoted-printable
+
+<html><head><meta http-equiv=3D"Content-Type" content=3D"text/html; charset=
+=3Dus-ascii"></head><body><div style=3D"font-family:'Segoe UI',Arial,sans-s=
+erif;font-size:14px"><p>Your message to <a href=3D"mailto:dpo@closedvendor.=
+example">dpo@closedvendor.example</a> couldn't be delivered.</p><p><b>dpo</=
+b> wasn't found at <b>closedvendor.example</b>.</p><p>Was this helpful? <a =
+href=3D"https://go.microsoft.com/fwlink/?LinkId=3D525920">Send feedback to =
+Microsoft</a>.</p><p>Remote server returned '550 5.1.10 RESOLVER.ADR.Recipi=
+entNotFound; Recipient not found by SMTP address lookup'</p></div></body></=
+html>
+
+--a1c2e3f4-5b6d-4e8f-9a0b-1c2d3e4f5a6b--
+
+--ac5b2e18-0f4d-4a0e-9b1c-7d3e6f2a1b90
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns;AM0PR02MB1234.eurprd02.prod.outlook.com
+Received-From-MTA: dns;AM9PR02MB7781.eurprd02.prod.outlook.com
+Arrival-Date: Thu, 10 Dec 2026 10:02:09 +0000
+
+Final-Recipient: rfc822;dpo@closedvendor.example
+Action: failed
+Status: 5.1.10
+Diagnostic-Code: smtp;550 5.1.10 RESOLVER.ADR.RecipientNotFound; Recipient not found by SMTP address lookup
+
+--ac5b2e18-0f4d-4a0e-9b1c-7d3e6f2a1b90
+Content-Type: text/rfc822-headers
+
+Received: from AM9PR02MB7781.eurprd02.prod.outlook.com
+ ([fe80::4c2d:1a2b:3c4d:5e6f]) by AM9PR02MB7781.eurprd02.prod.outlook.com with
+ mapi id 15.20.8293.000; Thu, 10 Dec 2026 10:02:09 +0000
+Content-Type: text/plain; charset=utf-8
+From: Alex Examplestone <alex.examplestone@example.com>
+To: dpo@closedvendor.example
+Subject: Request to erase my personal data under Article 17 GDPR
+Thread-Topic: Request to erase my personal data under Article 17 GDPR
+Message-ID: <b81f2c44-9e07-4a3d-b5c6-1d2e3f4a5b6c@example.com>
+Content-Transfer-Encoding: quoted-printable
+Date: Thu, 10 Dec 2026 10:02:09 +0000
+MIME-Version: 1.0
+
+--ac5b2e18-0f4d-4a0e-9b1c-7d3e6f2a1b90--

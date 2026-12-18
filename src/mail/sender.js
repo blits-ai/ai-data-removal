@@ -9,6 +9,11 @@
  * the time and the Message-ID. A second run skips every provider that already
  * has a "sent" line, so a run that stops (Ctrl+C, a rate limit, the daily
  * maximum) simply continues the next time.
+ *
+ * RETRY. A network hiccup must not end a run of two hundred mails: when the
+ * mail server cannot be reached or answers with a temporary error, the same
+ * mail is tried again after a growing wait (RETRY_WAITS_SECONDS). Only when
+ * every try fails does the run stop, and then it says why.
  */
 
 import { appendEntry, refusedSlugs, sentInLastDay, sentSlugs } from "../log.js"
@@ -16,6 +21,22 @@ import { toMessage } from "./build.js"
 import { explainSmtpError } from "./smtp.js"
 
 export const DEFAULT_PACING = Object.freeze({ minDelaySeconds: 30, maxDelaySeconds: 60, perDay: 100 })
+
+/** The waits before a mail is tried again after a temporary problem, in seconds. */
+export const RETRY_WAITS_SECONDS = Object.freeze([15, 60, 180, 600])
+
+/**
+ * A problem that may be gone a moment later: the server could not be reached,
+ * the connection dropped, or the server gave a temporary (4xx) answer that is
+ * not a sending limit.
+ * @param {import("./smtp.js").SmtpProblem} problem
+ * @param {any} err
+ */
+export function isTemporaryProblem(problem, err) {
+  if (problem.kind === "connection") return true
+  const responseCode = Number(err?.responseCode ?? 0)
+  return problem.kind === "other" && responseCode >= 400 && responseCode < 500
+}
 
 /**
  * @typedef {Object} Pacing
@@ -61,6 +82,36 @@ export function nextDelayMs(pacing, random) {
 }
 
 /**
+ * The providers whose request has to go out again: every address it went to
+ * turned out dead (refused or bounced), and the list now names another one.
+ * @param {import("./build.js").RequestMail[]} mails
+ * @param {Array<Record<string, any>>} entries
+ * @returns {Set<string>}
+ */
+export function movedSlugs(mails, entries) {
+  const sentTo = new Map()
+  const deadTo = new Map()
+  const add = (map, slug, to) => {
+    if (!map.has(slug)) map.set(slug, new Set())
+    map.get(slug).add(String(to ?? "").toLowerCase())
+  }
+  for (const e of entries) {
+    if (e.test || typeof e.slug !== "string" || !e.to) continue
+    if (e.status === "sent") add(sentTo, e.slug, e.to)
+    else if (e.status === "refused" || e.status === "bounced") add(deadTo, e.slug, e.to)
+  }
+  const moved = new Set()
+  for (const m of mails) {
+    const to = String(m.to ?? "").toLowerCase()
+    const dead = deadTo.get(m.slug)
+    if (!dead || dead.has(to)) continue
+    const went = sentTo.get(m.slug) ?? new Set()
+    if (!went.has(to) && [...went].every((address) => dead.has(address))) moved.add(m.slug)
+  }
+  return moved
+}
+
+/**
  * Which mails still have to go out.
  * @param {import("./build.js").RequestMail[]} mails
  * @param {Array<Record<string, any>>} entries the log so far
@@ -69,10 +120,12 @@ export function nextDelayMs(pacing, random) {
 export function mailsToSend(mails, entries, options = {}) {
   const sent = sentSlugs(entries)
   const refused = options.retryRefused ? new Set() : refusedSlugs(entries)
+  const moved = movedSlugs(mails, entries)
+  const open = (m) => moved.has(m.slug) || (!sent.has(m.slug) && !refused.has(m.slug))
   return {
-    todo: mails.filter((m) => !sent.has(m.slug) && !refused.has(m.slug)),
-    alreadySent: mails.filter((m) => sent.has(m.slug)).length,
-    refused: mails.filter((m) => !sent.has(m.slug) && refused.has(m.slug)).length,
+    todo: mails.filter(open),
+    alreadySent: mails.filter((m) => sent.has(m.slug) && !moved.has(m.slug)).length,
+    refused: mails.filter((m) => !open(m) && !sent.has(m.slug) && refused.has(m.slug)).length,
   }
 }
 
@@ -85,6 +138,7 @@ export function mailsToSend(mails, entries, options = {}) {
  * @param {Array<Record<string, any>>} options.entries        the log so far, for the daily count
  * @param {Pacing} options.pacing
  * @param {string} [options.presetKey]
+ * @param {readonly number[]} [options.retryWaitsSeconds] the waits before another try, RETRY_WAITS_SECONDS when left out
  * @param {Partial<SendDeps>} [options.deps]
  * @param {(event: Record<string, any>) => void} [options.onEvent]
  * @returns {Promise<{ sent: number, refused: number, stoppedBy: null | "daily_limit" | import("./smtp.js").SmtpProblem }>}
@@ -111,27 +165,25 @@ export async function sendPaced(options) {
         await deps.sleep(wait)
       }
     }
-    try {
-      const info = await options.transport.sendMail(toMessage(mail))
-      const at = deps.now()
-      appendEntry(options.logFile, {
-        status: "sent",
-        slug: mail.slug,
-        provider: mail.providerName,
-        to: mail.to,
-        from: mail.from.address,
-        subject: mail.subject,
-        textKind: mail.textKind,
-        textVersion: mail.textVersion,
-        messageId: info?.messageId ?? null,
-        at: at.toISOString(),
-      })
-      lastSentAt = at.getTime()
-      dayCount++
-      sent++
-      onEvent({ type: "sent", mail, index, total: options.mails.length, messageId: info?.messageId ?? null })
-    } catch (err) {
-      const problem = explainSmtpError(err, options.presetKey)
+    const waits = options.retryWaitsSeconds ?? RETRY_WAITS_SECONDS
+    let info = null
+    let failure = null
+    for (let attempt = 0; ; attempt++) {
+      try {
+        info = await options.transport.sendMail(toMessage(mail))
+        failure = null
+        break
+      } catch (err) {
+        const problem = explainSmtpError(err, options.presetKey)
+        failure = { err, problem }
+        if (!isTemporaryProblem(problem, err) || attempt >= waits.length) break
+        const ms = waits[attempt] * 1000
+        onEvent({ type: "retry", mail, problem, attempt: attempt + 1, of: waits.length, ms })
+        await deps.sleep(ms)
+      }
+    }
+    if (failure) {
+      const { err, problem } = failure
       if (problem.kind === "recipient_refused") {
         appendEntry(options.logFile, {
           status: "refused",
@@ -148,6 +200,23 @@ export async function sendPaced(options) {
       onEvent({ type: "stopped", mail, problem })
       return { sent, refused, stoppedBy: problem }
     }
+    const at = deps.now()
+    appendEntry(options.logFile, {
+      status: "sent",
+      slug: mail.slug,
+      provider: mail.providerName,
+      to: mail.to,
+      from: mail.from.address,
+      subject: mail.subject,
+      textKind: mail.textKind,
+      textVersion: mail.textVersion,
+      messageId: info?.messageId ?? null,
+      at: at.toISOString(),
+    })
+    lastSentAt = at.getTime()
+    dayCount++
+    sent++
+    onEvent({ type: "sent", mail, index, total: options.mails.length, messageId: info?.messageId ?? null })
   }
   return { sent, refused, stoppedBy: null }
 }

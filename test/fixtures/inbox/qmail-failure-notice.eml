@@ -1,0 +1,30 @@
+Return-Path: <>
+Delivered-To: alex.examplestone@example.com
+Date: 10 Dec 2026 14:02:51 -0000
+From: MAILER-DAEMON@mx.oldhost.example
+To: alex.examplestone@example.com
+Subject: failure notice
+Message-ID: <20261210140251.48812.qmail@mx.oldhost.example>
+
+Hi. This is the qmail-send program at mx.oldhost.example.
+I'm afraid I wasn't able to deliver your message to the following addresses.
+This is a permanent error; I've given up. Sorry it didn't work out.
+
+<remove-me@listbroker.example>:
+Sorry, no mailbox here by that name. (#5.1.1)
+
+--- Below this line is a copy of the message.
+
+Return-Path: <alex.examplestone@example.com>
+Received: (qmail 48810 invoked from network); 10 Dec 2026 14:02:51 -0000
+From: Alex Examplestone <alex.examplestone@example.com>
+To: remove-me@listbroker.example
+Subject: Request to erase my personal data under Article 17 GDPR
+Message-ID: <0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0@example.com>
+Date: Thu, 10 Dec 2026 14:02:50 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Dear Listbroker privacy team,
+
+I ask you to erase all personal data you hold about me.

@@ -1,0 +1,60 @@
+Return-Path: <privacy@acme-data.example>
+Delivered-To: alex.examplestone@example.com
+Received: from mail.acme-data.example (mail.acme-data.example [203.0.113.40])
+	by mx.example.com with ESMTPS id 9c2e1d0b4a
+	for <alex.examplestone@example.com>; Fri, 11 Dec 2026 08:41:07 +0100 (CET)
+From: "Dana Fictive (Acme Data Privacy Team)" <Privacy@Acme-Data.example>
+To: Alex Examplestone <Alex.Examplestone@example.com>
+CC: dpo@acme-data.example
+Subject: RE: Request to erase my personal data under Article 17 GDPR
+Thread-Topic: Request to erase my personal data under Article 17 GDPR
+Date: Fri, 11 Dec 2026 07:41:05 +0000
+Message-ID: <DB9PR04MB8112C0FFEE5A1B2C3D4E5F6A7B8C@DB9PR04MB8112.eurprd04.example>
+In-Reply-To: <c4f1a2b3-7d8e-4f90-a1b2-c3d4e5f6a7b8@example.com>
+References: <c4f1a2b3-7d8e-4f90-a1b2-c3d4e5f6a7b8@example.com>
+ <ticket-55120.ack@acme-data.example>
+Content-Language: en-GB
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+	boundary="_000_DB9PR04MB8112C0FFEE5A1B2C3D4E5F6A7B8C_"
+
+--_000_DB9PR04MB8112C0FFEE5A1B2C3D4E5F6A7B8C_
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Dear Alex,
+
+Thank you for your request. Before we can erase your data we need to confi=
+rm that the address alex.examplestone@example.com belongs to you.
+
+Could you please tell us the name of the company you worked for when you s=
+igned up? You can also check what we hold about you at https://acme-data.e=
+xample/privacy/my-data.
+
+Kind regards,
+Dana Fictive
+Privacy Team, Acme Data
+
+From: Alex Examplestone <alex.examplestone@example.com>
+Sent: Thursday, 10 December 2026 18:02
+To: privacy@acme-data.example
+Subject: Request to erase my personal data under Article 17 GDPR
+
+Dear Acme Data privacy team,
+
+I ask you to erase all personal data you hold about me.
+
+--_000_DB9PR04MB8112C0FFEE5A1B2C3D4E5F6A7B8C_
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+<html><body><p>Dear Alex,</p><p>Thank you for your request. Before we can =
+erase your data we need to confirm that the address alex.examplestone@exam=
+ple.com belongs to you.</p><p>Could you please tell us the name of the comp=
+any you worked for when you signed up? You can also check what we hold abo=
+ut you at <a href=3D"https://acme-data.example/privacy/my-data">https://ac=
+me-data.example/privacy/my-data</a>.</p><p>Kind regards,<br>Dana Fictive<b=
+r>Privacy Team, Acme Data</p><div><a href=3D"https://acme-data.example/pri=
+vacy-policy">Privacy policy</a></div></body></html>
+
+--_000_DB9PR04MB8112C0FFEE5A1B2C3D4E5F6A7B8C_--

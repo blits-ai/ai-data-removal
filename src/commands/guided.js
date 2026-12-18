@@ -1,10 +1,12 @@
 /**
- * The guided run (no subcommand): details, preview, send, forms, status, one
- * step after the other, with a question before every step that sends or
- * opens anything.
+ * The guided run (no subcommand): details, preview, and then either the
+ * autopilot (the tool does the rest on its own) or send, forms and status
+ * step by step, with a question before every step that sends or opens
+ * anything.
  */
 
 import { fullName, loadProfile } from "../profile.js"
+import { autopilotCommand } from "./autopilot.js"
 import { formsCommand } from "./forms.js"
 import { previewCommand } from "./preview.js"
 import { sendCommand } from "./send.js"
@@ -35,7 +37,16 @@ export async function guidedCommand(ctx) {
   await previewCommand(ctx)
 
   io.say("")
-  io.say("Step 3 of 4: send the mails")
+  io.say("Step 3 of 4: send")
+  io.say("The tool can do everything from here on its own: send the mails, read the answers in your mailbox, answer standard")
+  io.say("questions, open confirmation links and send the web forms it can, and go on in the background until every company answered.")
+  if (await io.confirm("Let the tool do it all (autopilot)?", true)) {
+    await autopilotCommand({ ...ctx, flags: { ...ctx.flags, install: true } })
+    return
+  }
+
+  io.say("")
+  io.say("Step by step, then.")
   if (await io.confirm("Go to sending now? You still confirm before anything goes out.", false)) await sendCommand(ctx)
   else io.say('Skipped. Run "ai-data-removal send" when you are ready.')
 

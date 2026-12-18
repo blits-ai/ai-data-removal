@@ -1,0 +1,47 @@
+Return-Path: <bounce-7f3a@mailer.prospectly.example>
+Delivered-To: alex.examplestone@example.com
+From: Prospectly Privacy <no-reply@prospectly.example>
+To: alex.examplestone@example.com
+Subject: Please confirm your privacy request
+Date: Thu, 10 Dec 2026 19:30:00 +0000
+Message-ID: <0100019b2f4c8e1a-6d7e8f90-a1b2-4c3d-9e8f-7a6b5c4d3e2f-000000@email.prospectly.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset=3D"utf-8">
+<title>Confirm your request</title>
+<style>.btn { background:#1a73e8; color:#ffffff; padding:12px 24px; }</style>
+<script>window.trackOpen &amp;&amp; window.trackOpen("7f3a");</script>
+</head>
+<body>
+<img src=3D"https://mailer.prospectly.example/open/7f3a.gif" width=3D"1" heig=
+ht=3D"1" alt=3D"">
+<table role=3D"presentation" width=3D"100%"><tr><td>
+<h1>We received your privacy request</h1>
+<p>Hello,</p>
+<p>Someone asked us to delete the personal data we hold for <b>alex.examples=
+tone@example.com</b>. To protect your data we only go ahead once you confirm=
+ that the request is yours.</p>
+<p style=3D"text-align:center">
+  <a class=3D"btn" href=3D"https://privacy.prospectly.example/confirm?token=
+=3Dq8Zr2Lm5Xw&amp;request=3Derasure" target=3D"_blank">
+    <span>Confirm&nbsp;your&nbsp;request</span>
+  </a>
+</p>
+<p>The link works for 7 days. If you did not ask for this, you can ignore t=
+his mail.</p>
+<p>Questions? Write to <a href=3D"mailto:privacy@prospectly.example">privacy=
+@prospectly.example</a> or read our <a href=3D'https://prospectly.example/pr=
+ivacy'>privacy notice</a>.</p>
+<p style=3D"font-size:11px;color:#888">Prospectly Inc. &middot; 1 Example Wa=
+y &middot; Exampletown<br>
+<a href=3D"https://prospectly.example/privacy">Privacy</a> |
+<a href=3Dhttps://mailer.prospectly.example/unsubscribe/7f3a>Unsubscribe</a>=
+ | <a href=3D"javascript:void(0)">Do nothing</a></p>
+</td></tr></table>
+</body>
+</html>

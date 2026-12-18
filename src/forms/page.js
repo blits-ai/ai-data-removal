@@ -1,17 +1,21 @@
 /**
  * The browser: the person's own installed Chrome or Edge, driven through
- * playwright-core in a VISIBLE window, so the person sees every field the tool
- * fills and does the rest themselves.
+ * playwright-core. In the guided forms step the window is VISIBLE and the
+ * person presses the form's own button. In the automatic mode (autopilot) the
+ * tool presses it, after the same checks, and the window may be hidden.
  *
  * What this code never does:
- *   - press the button that sends a form (click() refuses any element that
- *     would submit, see WOULD_SUBMIT_JS);
- *   - touch a captcha or bot check: it only detects one, to tell the person;
+ *   - touch a captcha or bot check: it only detects one. A form with a check
+ *     the visitor has to answer is never sent by the tool;
  *   - hide that it is automated: no stealth plugins, no fingerprint changes,
  *     no changed user agent. Chrome shows its own "controlled by automated
  *     test software" bar;
- *   - fill anything on a page outside the provider's trusted ground: every
- *     write first checks the page address with the caller's trust rule.
+ *   - fill or send anything on a page outside the provider's trusted ground:
+ *     every write and every press first checks the page address with the
+ *     caller's trust rule;
+ *   - press a button that sends a form through click(): that one refuses
+ *     (see WOULD_SUBMIT_JS). Sending goes through submit() only, which the
+ *     guided step never calls.
  */
 
 /** Element kinds of a describe, see ../ai/mapping.js FIELD_KINDS. */
@@ -82,7 +86,9 @@ const DESCRIBE_FIELDS_JS = (maxFields) => {
     fields.push(field);
   }
   const h1 = document.querySelector("h1");
-  return { pageTitle: clean(document.title, 150), heading: clean(h1 ? h1.innerText : "", 150), fields };
+  // The form's own words and the page's path: for the built in reader, to tell a privacy form from a newsletter box. Never sent to a model.
+  const around = root === document.body ? (document.querySelector("main") || document.body) : root;
+  return { pageTitle: clean(document.title, 150), heading: clean(h1 ? h1.innerText : "", 150), formText: clean(around.innerText, 800), pagePath: clean(location.pathname, 200), fields };
 }
 
 /**
@@ -157,6 +163,94 @@ const DETECT_CAPTCHA_JS = () => {
   if (!v3Badge && (widget || anchor)) return "recaptcha_v2";
   if (renderKeys.length > 0 || v3Badge) return "recaptcha_v3";
   return null;
+}
+
+/**
+ * The labels of the fields the form requires that are still empty, inside the
+ * form that holds `sel` (or the whole page). A ticked box and a chosen radio
+ * count as filled.
+ */
+const MISSING_REQUIRED_JS = (sel) => {
+  const clean = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, 80);
+  const anchor = sel ? document.querySelector(sel) : null;
+  const root = (anchor && (anchor.closest("form") || anchor)) || document.body;
+  const visible = (el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0; };
+  const out = [];
+  const radiosSeen = new Set();
+  for (const el of Array.from(root.querySelectorAll("input, select, textarea"))) {
+    const t = el.tagName === "INPUT" ? (el.getAttribute("type") || "text").toLowerCase() : el.tagName.toLowerCase();
+    if (["hidden", "submit", "button", "reset", "image"].includes(t) || el.disabled) continue;
+    // Many forms mark a required field only with a star behind its label and say so after the press.
+    const words = [el.labels && el.labels[0] && el.labels[0].innerText, el.getAttribute("aria-label"), el.getAttribute("placeholder")].map((w) => String(w || "").trim());
+    const starred = t !== "checkbox" && t !== "radio" && words.some((w) => /\*$|\(required\)$/i.test(w));
+    const required = el.required || el.getAttribute("aria-required") === "true" || starred;
+    if (!required) continue;
+    const label = clean((el.labels && el.labels[0] && el.labels[0].innerText) || el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.name || el.id || t);
+    if (t === "radio") {
+      if (radiosSeen.has(el.name)) continue;
+      radiosSeen.add(el.name);
+      if (!root.querySelector('input[type="radio"][name="' + CSS.escape(el.name) + '"]:checked')) out.push(label);
+      continue;
+    }
+    if (t === "checkbox") { if (!el.checked && (visible(el) || (el.labels && Array.from(el.labels).some(visible)))) out.push(label); continue; }
+    if (!visible(el)) continue;
+    if (!String(el.value || "").trim()) out.push(label);
+  }
+  return out;
+}
+
+/**
+ * Marks the control that sends the form holding the fields the tool filled
+ * (data-aidr-field), or the form of `sel`. Returns true when there is exactly
+ * one clear choice.
+ */
+const MARK_SUBMIT_JS = (sel) => {
+  document.querySelectorAll("[data-aidr-submit]").forEach((el) => el.removeAttribute("data-aidr-submit"));
+  const anchor = sel ? document.querySelector(sel) : document.querySelector("[data-aidr-field]");
+  if (!anchor) return false;
+  const form = anchor.closest("form");
+  const visible = (el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0 && !el.disabled; };
+  let candidates = [];
+  if (form) {
+    candidates = Array.from(form.querySelectorAll('button, input[type="submit"], input[type="image"]')).filter((el) => {
+      if (!visible(el)) return false;
+      if (el.tagName === "INPUT") return true;
+      return (el.getAttribute("type") || "submit").toLowerCase() === "submit";
+    });
+  }
+  if (candidates.length === 0) {
+    // A page built without a form element: one button with sending words near the fields.
+    const scope = form || anchor.closest("main, section, [role='form'], body") || document.body;
+    const words = /^(submit|send|request|opt.?out|remove|delete|erase|continue|confirm|verstuur|verzenden|absenden|senden|envoyer|enviar)/i;
+    candidates = Array.from(scope.querySelectorAll("button, [role='button']")).filter((el) => visible(el) && words.test((el.innerText || el.getAttribute("aria-label") || "").trim()));
+  }
+  if (candidates.length !== 1) {
+    const words = /submit|send|request|opt.?out|remove|delete|erase|verstuur|verzend|absenden|senden|envoyer|enviar/i;
+    const named = candidates.filter((el) => words.test((el.innerText || el.value || el.getAttribute("aria-label") || "").trim()));
+    if (named.length !== 1) return false;
+    candidates = named;
+  }
+  candidates[0].setAttribute("data-aidr-submit", "1");
+  return true;
+}
+
+/**
+ * On a page a verification link leads to: marks the one button or link that
+ * confirms the request, when there is exactly one. Returns its words, or null.
+ */
+const MARK_CONFIRM_JS = () => {
+  document.querySelectorAll("[data-aidr-confirm]").forEach((el) => el.removeAttribute("data-aidr-confirm"));
+  const visible = (el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0 && !el.disabled; };
+  const words = /^(yes[, ]|confirm|verify|continue|remove|delete|erase|opt.?out|submit|proceed|bevestig|bestätigen|confirmer)/i;
+  const not = /cancel|no,|keep|sign ?(in|up)|log ?in|subscribe|cookie|accept all|decline|reject/i;
+  const found = Array.from(document.querySelectorAll('button, input[type="submit"], [role="button"], a')).filter((el) => {
+    if (!visible(el)) return false;
+    const text = (el.innerText || el.value || el.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();
+    return text.length > 0 && text.length <= 60 && words.test(text) && !not.test(text);
+  });
+  if (found.length !== 1) return null;
+  found[0].setAttribute("data-aidr-confirm", "1");
+  return (found[0].innerText || found[0].value || "").replace(/\s+/g, " ").trim().slice(0, 60);
 }
 
 export class UntrustedPageError extends Error {
@@ -251,6 +345,91 @@ export class FormPage {
     return true
   }
 
+  /**
+   * Press the control that sends the form. Only the automatic mode calls
+   * this, after it checked that the page is the provider's, that no captcha
+   * waits for an answer and that no required field is empty.
+   */
+  async submit(selector) {
+    this.assertTrusted()
+    await this.page.locator(selector).first().click({ timeout: 8_000 })
+    await this.page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined)
+    await this.page.waitForTimeout(1_500).catch(() => undefined)
+  }
+
+  /** The labels of required fields that are still empty in the form of `selector` (or on the page). */
+  async missingRequired(selector) {
+    try {
+      return await this.page.evaluate(MISSING_REQUIRED_JS, selector ?? null)
+    } catch {
+      return []
+    }
+  }
+
+  /**
+   * Find the control that sends the form the tool filled in. Returns its
+   * selector, or null when the page has no single clear one.
+   * @param {string} [formSelector]
+   */
+  async findSubmit(formSelector) {
+    this.assertTrusted()
+    try {
+      return (await this.page.evaluate(MARK_SUBMIT_JS, formSelector ?? null)) ? "[data-aidr-submit]" : null
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * On a page a verification link leads to: the one button that confirms the
+   * request. Returns its selector and words, or null.
+   */
+  async findConfirm() {
+    this.assertTrusted()
+    try {
+      const words = await this.page.evaluate(MARK_CONFIRM_JS)
+      return words ? { selector: "[data-aidr-confirm]", words } : null
+    } catch {
+      return null
+    }
+  }
+
+  /** Wait until the page shows a field to fill in; a form built by a script can come late. False when none comes. */
+  async waitForFields(timeoutMs = 10_000) {
+    try {
+      await this.page.locator("input:visible:not([type=hidden]), textarea:visible, select:visible").first().waitFor({ state: "visible", timeout: timeoutMs })
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  /** Whether a text field the tool filled in is still on the page with its value: the form was not taken. */
+  async stillFilled() {
+    try {
+      return await this.page.evaluate(() =>
+        Array.from(document.querySelectorAll("input[data-aidr-field], textarea[data-aidr-field]")).some((el) => {
+          const r = el.getBoundingClientRect();
+          return !["checkbox", "radio"].includes(el.type) && r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" && String(el.value || "").trim() !== "";
+        }),
+      )
+    } catch {
+      return false
+    }
+  }
+
+  /** The words on the control `selector` points at (a button's text), to check what pressing it would do. */
+  async wordsOf(selector) {
+    try {
+      return await this.page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        return el ? String(el.innerText || el.value || el.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim().slice(0, 80) : "";
+      }, selector)
+    } catch {
+      return ""
+    }
+  }
+
   async bodyText() {
     try {
       return await this.page.evaluate("document.body ? document.body.innerText : ''")
@@ -275,6 +454,17 @@ export class FormPage {
    * @returns {Promise<import("../ai/mapping.js").FormDescription>}
    */
   async describeFields(maxFields = 60) {
+    const { pageTitle, heading, fields } = await this.readForm(maxFields)
+    return { pageTitle, heading, fields }
+  }
+
+  /**
+   * The same description, with the form's own words and the page's path next
+   * to it. Only the built in reader (./rules.js) uses those two, on this
+   * computer; they are never part of what a model gets.
+   * @returns {Promise<import("../ai/mapping.js").FormDescription & { formText: string, pagePath: string }>}
+   */
+  async readForm(maxFields = 60) {
     this.assertTrusted()
     return await this.page.evaluate(DESCRIBE_FIELDS_JS, maxFields)
   }

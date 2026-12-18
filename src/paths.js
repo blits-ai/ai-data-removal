@@ -4,7 +4,10 @@
  *   ~/.ai-data-removal/            (or --home <dir>, or AI_DATA_REMOVAL_HOME)
  *     profile.json                 your details and mailbox settings, never a password or key
  *     sent.jsonl                   one line per mail sent, with time and Message-ID
- *     forms.jsonl                  one line per form, with your answer whether it went through
+ *     forms.jsonl                  one line per form, with whether it went through
+ *     inbox.jsonl                  one line per answer the tool read in your mailbox and what it did with it
+ *     runs.jsonl                   one line per run: when, what was done and why it stopped
+ *     autopilot.log                what the background run printed
  *     preview/                     the mails of the last preview as .eml files
  *     providers.json               a newer provider list, only after `update-data`
  */
@@ -43,6 +46,9 @@ export function homeFiles(home) {
     profile: join(home, "profile.json"),
     sentLog: join(home, "sent.jsonl"),
     formsLog: join(home, "forms.jsonl"),
+    inboxLog: join(home, "inbox.jsonl"),
+    runLog: join(home, "runs.jsonl"),
+    autopilotLog: join(home, "autopilot.log"),
     previewDir: join(home, "preview"),
     providers: join(home, "providers.json"),
   }

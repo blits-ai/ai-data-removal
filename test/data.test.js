@@ -16,18 +16,18 @@ test("data/providers.json passes the schema and every rule", () => {
   const { errors } = checkRegistry(DATA)
   assert.deepEqual(errors, [])
   assert.equal(DATA.schemaVersion, 1)
-  assert.equal(DATA.providers.length, 263)
+  assert.equal(DATA.providers.length, 264)
   const count = (fn) => DATA.providers.filter(fn).length
   assert.deepEqual(
     [count((p) => p.channel === "mail"), count((p) => p.channel === "both"), count((p) => p.channel === "form"), count((p) => p.formRecipe)],
-    [117, 131, 15, 8],
+    [116, 129, 19, 8],
   )
 })
 
 test("npm run validate-data exits 0", () => {
   const r = spawnSync(process.execPath, [join(ROOT, "scripts", "validate-data.js")], { encoding: "utf8" })
   assert.equal(r.status, 0, r.stderr)
-  assert.match(r.stdout, /263 providers .* 0 errors/)
+  assert.match(r.stdout, /264 providers .* 0 errors/)
 })
 
 test("the checks catch a broken entry", () => {

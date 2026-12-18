@@ -1,0 +1,82 @@
+Return-Path: <>
+Delivered-To: alex.examplestone@example.com
+Received: by mail.example.net (Postfix)
+	id 4A7C21A0C3; Thu, 10 Dec 2026 11:15:00 +0100 (CET)
+Date: Thu, 10 Dec 2026 11:15:00 +0100 (CET)
+From: MAILER-DAEMON@mail.example.net (Mail Delivery System)
+Subject: Undelivered Mail Returned to Sender
+To: alex.examplestone@example.com
+Auto-Submitted: auto-replied
+MIME-Version: 1.0
+Content-Type: multipart/report; report-type=delivery-status;
+	boundary="3F2B11A0C2.1765361700/mail.example.net"
+Content-Transfer-Encoding: 8bit
+Message-Id: <20261210101500.4A7C21A0C3@mail.example.net>
+
+This is a MIME-encapsulated message.
+
+--3F2B11A0C2.1765361700/mail.example.net
+Content-Description: Notification
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+This is the mail system at host mail.example.net.
+
+I'm sorry to have to inform you that your message could not
+be delivered to one or more recipients. It's attached below.
+
+For further assistance, please send mail to postmaster.
+
+If you do so, please include this problem report. You can
+delete your own text from the attached returned message.
+
+                   The mail system
+
+<gdpr@shutdownco.example>: host mx1.shutdownco.example[198.51.100.7] said: 550
+    5.1.1 <gdpr@shutdownco.example>: Recipient address rejected: User unknown
+    in local recipient table (in reply to RCPT TO command)
+
+--3F2B11A0C2.1765361700/mail.example.net
+Content-Description: Delivery report
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns; mail.example.net
+X-Postfix-Queue-ID: 3F2B11A0C2
+X-Postfix-Sender: rfc822; alex.examplestone@example.com
+Arrival-Date: Thu, 10 Dec 2026 11:14:58 +0100 (CET)
+
+Final-Recipient: rfc822; gdpr@shutdownco.example
+Original-Recipient: rfc822;gdpr@shutdownco.example
+Action: failed
+Status: 5.1.1
+Remote-MTA: dns; mx1.shutdownco.example
+Diagnostic-Code: smtp; 550 5.1.1 <gdpr@shutdownco.example>: Recipient address
+    rejected: User unknown in local recipient table
+
+--3F2B11A0C2.1765361700/mail.example.net
+Content-Description: Undelivered Message
+Content-Type: message/rfc822
+Content-Transfer-Encoding: 8bit
+
+Return-Path: <alex.examplestone@example.com>
+Received: from [192.0.2.10] (unknown [192.0.2.10])
+	by mail.example.net (Postfix) with ESMTPSA id 3F2B11A0C2
+	for <gdpr@shutdownco.example>; Thu, 10 Dec 2026 11:14:58 +0100 (CET)
+Content-Type: text/plain; charset=utf-8
+From: Alex Examplestone <alex.examplestone@example.com>
+To: gdpr@shutdownco.example
+Subject: Request to erase my personal data under Article 17 GDPR
+Message-ID: <3d9e8f7a-6b5c-4d3e-8f2a-1b0c9d8e7f6a@example.com>
+Content-Transfer-Encoding: quoted-printable
+Date: Thu, 10 Dec 2026 10:14:57 +0000
+MIME-Version: 1.0
+
+Dear Shutdownco privacy team,
+
+I ask you to erase all personal data you hold about me, under Article 17 of=
+ the General Data Protection Regulation.
+
+Kind regards,
+Alex Examplestone
+
+--3F2B11A0C2.1765361700/mail.example.net--

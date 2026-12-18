@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-10",
+  "updated": "2026-12-17",
   "license": "CC BY 4.0",
   "source": "https://github.com/blits-ai/ai-data-removal",
   "providers": [
@@ -392,7 +392,7 @@
       "group": "contact_database",
       "tier": null,
       "namedBy": [],
-      "channel": "both",
+      "channel": "form",
       "privacyEmail": "removal@aeroleads.com",
       "privacyEmailSourceUrl": "https://aeroleads.com/remove-my-data",
       "formUrl": "https://aeroleads.com/remove-my-data",
@@ -425,7 +425,7 @@
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-11"
     },
     {
       "slug": "aidentified",
@@ -964,9 +964,9 @@
       "group": "contact_database",
       "tier": null,
       "namedBy": [],
-      "channel": "both",
-      "privacyEmail": "privacy@audiencelab.io",
-      "privacyEmailSourceUrl": "https://audiencelab.io/privacy-policy/",
+      "channel": "form",
+      "privacyEmail": null,
+      "privacyEmailSourceUrl": null,
       "formUrl": "https://audiencelab.io/optout",
       "formSourceUrl": "https://audiencelab.io/privacy-policy/",
       "subjectPrefix": null,
@@ -983,7 +983,7 @@
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-11"
     },
     {
       "slug": "aviato",
@@ -1840,11 +1840,11 @@
       "group": "contact_database",
       "tier": null,
       "namedBy": [],
-      "channel": "mail",
-      "privacyEmail": "info@clodura.com",
-      "privacyEmailSourceUrl": "https://www.clodura.ai/privacy-policy/",
-      "formUrl": null,
-      "formSourceUrl": null,
+      "channel": "form",
+      "privacyEmail": null,
+      "privacyEmailSourceUrl": null,
+      "formUrl": "https://www.clodura.ai/do-not-sell-my-info/",
+      "formSourceUrl": "https://www.clodura.ai/privacy-policy/",
       "subjectPrefix": null,
       "confirmationMode": "none",
       "hasCaptcha": false,
@@ -1860,7 +1860,7 @@
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-15"
     },
     {
       "slug": "cognism",
@@ -2636,7 +2636,7 @@
       "formUrl": "https://app.crustdata.com/privacy/opt-out",
       "formSourceUrl": "https://www.crustdata.com/privacy",
       "subjectPrefix": null,
-      "confirmationMode": "none",
+      "confirmationMode": "link_to_person",
       "hasCaptcha": true,
       "euRepresentative": null,
       "ukRepresentative": null,
@@ -2663,7 +2663,8 @@
       ],
       "regions": [],
       "trustedDomains": [
-        "crustdata.com"
+        "crustdata.com",
+        "crustdata.tech"
       ],
       "formRecipe": {
         "version": 1,
@@ -2690,7 +2691,7 @@
         }
       },
       "formRecipeNote": "Tested against the live form on 2026-12-09, never submitted; the page has an invisible reCAPTCHA v3, and the form mails a verification link to the address you enter, so the removal goes ahead once you open that link.",
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-15"
     },
     {
       "slug": "cufinder",
@@ -3625,6 +3626,53 @@
       "formRecipe": null,
       "formRecipeNote": null,
       "checkedOn": "2026-12-08"
+    },
+    {
+      "slug": "dropcontact",
+      "name": "Dropcontact",
+      "seoName": "Dropcontact",
+      "legalEntity": "Dropcontact",
+      "countryCode": "FR",
+      "group": "data_source",
+      "tier": 3,
+      "namedBy": [
+        "lemlist"
+      ],
+      "channel": "both",
+      "privacyEmail": "data@dropcontact.io",
+      "privacyEmailSourceUrl": "https://www.dropcontact.com/personal-data-charter",
+      "formUrl": "https://www.dropcontact.com/email-opt-out",
+      "formSourceUrl": "https://www.dropcontact.com/email-opt-out",
+      "subjectPrefix": null,
+      "confirmationMode": "link_to_person",
+      "hasCaptcha": true,
+      "euRepresentative": null,
+      "ukRepresentative": null,
+      "holdsOwnDatabase": "no",
+      "dataSources": [
+        {
+          "text": "Contacts its customers already hold, which it enriches in real time",
+          "sourceUrl": "https://www.dropcontact.com/email-opt-out"
+        },
+        {
+          "text": "Publicly accessible information",
+          "sourceUrl": "https://www.dropcontact.com/personal-data-charter"
+        }
+      ],
+      "comesBack": [
+        {
+          "text": "After a confirmed opt out it keeps a cryptographic hash of the email address and the time of the confirmation",
+          "sourceUrl": "https://www.dropcontact.com/email-opt-out"
+        }
+      ],
+      "regions": [],
+      "trustedDomains": [
+        "dropcontact.com",
+        "dropcontact.io"
+      ],
+      "formRecipe": null,
+      "formRecipeNote": null,
+      "checkedOn": "2026-12-17"
     },
     {
       "slug": "dun-and-bradstreet",
@@ -5029,8 +5077,8 @@
       "channel": "both",
       "privacyEmail": "privacy@hubspot.com",
       "privacyEmailSourceUrl": "https://clearbit.com/privacy-policy",
-      "formUrl": "https://preferences.hubspot.com",
-      "formSourceUrl": "https://clearbit.com/privacy-policy",
+      "formUrl": "https://www.hubspot.com/hubspot-privacy-preferences",
+      "formSourceUrl": "https://www.hubspot.com/hubspot-privacy-preferences",
       "subjectPrefix": null,
       "confirmationMode": "none",
       "hasCaptcha": false,
@@ -5059,7 +5107,7 @@
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-15"
     },
     {
       "slug": "hunt-club",
@@ -5516,13 +5564,15 @@
       "holdsOwnDatabase": "yes",
       "dataSources": [],
       "comesBack": [],
-      "regions": [],
+      "regions": [
+        "FR"
+      ],
       "trustedDomains": [
         "infonet.fr"
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-11"
     },
     {
       "slug": "informa-dnb",
@@ -6191,8 +6241,8 @@
       "channel": "both",
       "privacyEmail": "privacy@leadiq.com",
       "privacyEmailSourceUrl": "https://leadiq.com/legal/privacy-policy",
-      "formUrl": "https://privacy.leadiq.com",
-      "formSourceUrl": "https://leadiq.com/legal/privacy-policy",
+      "formUrl": "https://leadiq.com/request-removal",
+      "formSourceUrl": "https://leadiq.com/request-removal",
       "subjectPrefix": "Privacy Request",
       "confirmationMode": "none",
       "hasCaptcha": false,
@@ -6225,7 +6275,7 @@
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-15"
     },
     {
       "slug": "leadmagic",
@@ -6448,14 +6498,14 @@
       "group": "data_source",
       "tier": 3,
       "namedBy": [],
-      "channel": "form",
+      "channel": "both",
       "privacyEmail": "privacy@lightcast.io",
       "privacyEmailSourceUrl": "https://lightcast.io/privacy-policy",
       "formUrl": "https://privacyportal.onetrust.com/webform/0f61f895-d08d-410f-b96d-ecfd34fd42e3/8d4dfe0d-998d-4c1d-ab6d-4357670fa8e9",
       "formSourceUrl": "https://lightcast.io/privacy-policy",
       "subjectPrefix": null,
       "confirmationMode": "none",
-      "hasCaptcha": false,
+      "hasCaptcha": true,
       "euRepresentative": null,
       "ukRepresentative": null,
       "holdsOwnDatabase": "yes",
@@ -6468,7 +6518,7 @@
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-11"
     },
     {
       "slug": "limadata",
@@ -7378,9 +7428,9 @@
       "group": "contact_database",
       "tier": null,
       "namedBy": [],
-      "channel": "both",
-      "privacyEmail": "iod@zordonintelligence.pl",
-      "privacyEmailSourceUrl": "https://nowe-firmy.pl/klauzula-informacyjna",
+      "channel": "form",
+      "privacyEmail": null,
+      "privacyEmailSourceUrl": null,
       "formUrl": "https://nowe-firmy.pl/rodo-sprzeciw",
       "formSourceUrl": "https://nowe-firmy.pl/klauzula-informacyjna",
       "subjectPrefix": null,
@@ -7416,7 +7466,7 @@
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-15"
     },
     {
       "slug": "nymeria",
@@ -7531,9 +7581,9 @@
       "namedBy": [
         "Clay"
       ],
-      "channel": "both",
-      "privacyEmail": "privacy@openmart.ai",
-      "privacyEmailSourceUrl": "https://www.openmart.com/privacy-policy",
+      "channel": "form",
+      "privacyEmail": null,
+      "privacyEmailSourceUrl": null,
       "formUrl": "https://app.termly.io/dsar/ffb30ea3-4527-42fe-8961-da59d6ade1ba",
       "formSourceUrl": "https://www.openmart.com/privacy-policy",
       "subjectPrefix": null,
@@ -7552,7 +7602,7 @@
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-15"
     },
     {
       "slug": "overloop",
@@ -7750,7 +7800,7 @@
       "formSourceUrl": "https://privacy.peopledatalabs.com",
       "subjectPrefix": null,
       "confirmationMode": "none",
-      "hasCaptcha": false,
+      "hasCaptcha": true,
       "euRepresentative": "EUrepresentative.peopledatalabs@twobirds.com",
       "ukRepresentative": "UKrepresentative.peopledatalabs@twobirds.com",
       "holdsOwnDatabase": "yes",
@@ -7776,11 +7826,12 @@
       ],
       "regions": [],
       "trustedDomains": [
-        "peopledatalabs.com"
+        "peopledatalabs.com",
+        "pdlnotices.com"
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-02"
+      "checkedOn": "2026-12-15"
     },
     {
       "slug": "pharow",
@@ -8255,7 +8306,7 @@
       "formSourceUrl": "https://www.relpro.com/privacy-policy",
       "subjectPrefix": null,
       "confirmationMode": "none",
-      "hasCaptcha": false,
+      "hasCaptcha": true,
       "euRepresentative": null,
       "ukRepresentative": null,
       "holdsOwnDatabase": "yes",
@@ -8263,11 +8314,12 @@
       "comesBack": [],
       "regions": [],
       "trustedDomains": [
-        "relpro.com"
+        "relpro.com",
+        "relpro.atlassian.net"
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-15"
     },
     {
       "slug": "renidly",

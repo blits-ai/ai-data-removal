@@ -21,6 +21,24 @@ export class InputEndedError extends Error {
 }
 
 /**
+ * A pasted password or key, as the service means it. Copying from a web page
+ * can bring along characters nobody sees (a non breaking space, a zero width
+ * space, the terminal's paste markers), and a login then fails on a password
+ * that looks right. An app password shown as four groups of four letters is
+ * the sixteen letters without the spaces.
+ * @param {string | null | undefined} value
+ * @returns {string}
+ */
+export function cleanPastedSecret(value) {
+  const text = String(value ?? "")
+    .replace(/\u001b\[20[01]~/g, "")
+    .replace(/[\u0000-\u001f\u007f\u200b-\u200d\u2060\ufeff]/g, "")
+    .replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g, " ")
+    .trim()
+  return /^[a-z]{4}( +[a-z]{4}){3}$/i.test(text) ? text.replace(/ +/g, "") : text
+}
+
+/**
  * @typedef {Object} Prompter
  * @property {boolean} interactive   true at a terminal
  * @property {(text?: string) => void} say
@@ -114,7 +132,7 @@ export function createPrompter(options = {}) {
     muted = false
     output.write("\n")
     if (line === null) throw new InputEndedError()
-    return line.trim()
+    return cleanPastedSecret(line)
   }
 
   async function confirm(question, defaultYes = false) {

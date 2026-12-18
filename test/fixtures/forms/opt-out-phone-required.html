@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: a form that requires a phone number</title>
+</head>
+<body>
+<!-- Synthetic fixture for the ai-data-removal tests. Not a real provider; nothing leaves this page. -->
+<main>
+  <h1>Privacy request</h1>
+  <form id="contact" novalidate>
+    <label for="name">Full name</label>
+    <input id="name" name="name" required>
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" required>
+    <label for="phone">Phone number</label>
+    <input id="phone" name="phone" type="tel" required>
+    <button type="submit" id="send">Send message</button>
+  </form>
+  <p id="done" hidden>Thank you, your message has been received.</p>
+</main>
+<script>
+  window.__submissions = [];
+  document.getElementById("contact").addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.__submissions.push({ email: e.target.email.value, phone: e.target.phone.value });
+    e.target.hidden = true;
+    document.getElementById("done").hidden = false;
+  });
+</script>
+</body>
+</html>

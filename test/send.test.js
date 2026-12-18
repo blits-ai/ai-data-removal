@@ -8,7 +8,7 @@ import { after, before, test } from "node:test"
 import { sendCommand } from "../src/commands/send.js"
 import { readEntries } from "../src/log.js"
 import { buildRequestMail } from "../src/mail/build.js"
-import { DEFAULT_PACING, mailsToSend, parsePacing, sendPaced } from "../src/mail/sender.js"
+import { DEFAULT_PACING, RETRY_WAITS_SECONDS, isTemporaryProblem, mailsToSend, parsePacing, sendPaced } from "../src/mail/sender.js"
 import { createTransport, explainSmtpError } from "../src/mail/smtp.js"
 import { buildPlan } from "../src/plan.js"
 import { saveProfile } from "../src/profile.js"
@@ -251,4 +251,99 @@ test("SMTP errors are explained in plain words", () => {
   assert.equal(explainSmtpError({ code: "EENVELOPE", command: "RCPT TO", responseCode: 550, response: "550 5.1.1 user unknown" }).kind, "recipient_refused")
   assert.equal(explainSmtpError({ code: "ECONNECTION", message: "connect ECONNREFUSED" }).kind, "connection")
   for (const p of [gmail, ms]) assert.doesNotMatch(`${p.message} ${p.advice}`, /[–—]| - /)
+})
+
+test("a network hiccup is tried again after a wait, and the run goes on", async (t) => {
+  const files = tempHome(t)
+  const clock = fakeClock("2026-12-10T09:00:00Z")
+  let calls = 0
+  const transport = {
+    sendMail: async (message) => {
+      calls++
+      // The second mail fails twice with a timeout, then goes through.
+      if (message.to === "privacy@beta.example.net" && calls < 4) throw Object.assign(new Error("Connection timeout"), { code: "ETIMEDOUT" })
+      return { messageId: `<${calls}@test>` }
+    },
+  }
+  const events = []
+  const result = await sendPaced({
+    mails: mailsFor(["alpha", "beta", "gamma"]),
+    transport,
+    logFile: files.sentLog,
+    entries: [],
+    pacing: DEFAULT_PACING,
+    deps: clock.deps,
+    onEvent: (e) => events.push(e),
+  })
+  assert.deepEqual(result, { sent: 3, refused: 0, stoppedBy: null })
+  assert.deepEqual(events.filter((e) => e.type === "retry").map((e) => [e.attempt, e.ms]), [[1, RETRY_WAITS_SECONDS[0] * 1000], [2, RETRY_WAITS_SECONDS[1] * 1000]])
+  assert.deepEqual(readEntries(files.sentLog).map((e) => e.slug), ["alpha", "beta", "gamma"])
+})
+
+test("when the mail server stays unreachable the run stops and says why, after every retry", async (t) => {
+  const files = tempHome(t)
+  const clock = fakeClock("2026-12-10T09:00:00Z")
+  let calls = 0
+  const transport = {
+    sendMail: async () => {
+      calls++
+      throw Object.assign(new Error("connect ECONNRESET"), { code: "ECONNRESET" })
+    },
+  }
+  const result = await sendPaced({ mails: mailsFor(["alpha", "beta"]), transport, logFile: files.sentLog, entries: [], pacing: DEFAULT_PACING, deps: clock.deps })
+  assert.equal(calls, RETRY_WAITS_SECONDS.length + 1)
+  assert.equal(result.sent, 0)
+  assert.equal(result.stoppedBy.kind, "connection")
+  assert.deepEqual(readEntries(files.sentLog), [])
+})
+
+test("a wrong password and a sending limit are not tried again", async (t) => {
+  const files = tempHome(t)
+  const clock = fakeClock("2026-12-10T09:00:00Z")
+  for (const err of [{ code: "EAUTH", responseCode: 535, message: "Invalid login" }, { responseCode: 421, message: "4.7.0 Try again later" }]) {
+    let calls = 0
+    const transport = {
+      sendMail: async () => {
+        calls++
+        throw Object.assign(new Error(err.message), err)
+      },
+    }
+    const result = await sendPaced({ mails: mailsFor(["alpha"]), transport, logFile: files.sentLog, entries: [], pacing: DEFAULT_PACING, deps: clock.deps })
+    assert.equal(calls, 1)
+    assert.equal(result.stoppedBy.stopsRun, true)
+  }
+  assert.equal(isTemporaryProblem(explainSmtpError({ responseCode: 451, message: "4.3.0 Temporary system problem" }), { responseCode: 451 }), true)
+})
+
+test("a send run leaves one line in runs.jsonl with why it stopped", async (t) => {
+  const files = tempHome(t)
+  saveProfile(files.profile, { ...PERSON, mail: smtp.settings() })
+  const { io } = scriptedIo(["y"])
+  await sendCommand({
+    io,
+    files,
+    flags: { only: "apollo-io", yes: true },
+    env: { AI_DATA_REMOVAL_SMTP_PASSWORD: "wrong" },
+    now: () => new Date("2026-12-10T09:00:00Z"),
+    seams: { createTransport: await plainTransportFactory() },
+  })
+  const runs = readEntries(files.runLog)
+  assert.equal(runs.length, 1)
+  assert.deepEqual([runs[0].command, runs[0].sent, runs[0].stopped], ["send", 0, "auth"])
+})
+
+test("a request goes out again when its address was dead and the list now names another one", () => {
+  const mail = (slug, to) => ({ slug, to })
+  const log = [
+    { status: "sent", slug: "moved", to: "info@moved.example.net", at: "2026-12-11T10:00:00.000Z" },
+    { status: "bounced", slug: "moved", to: "info@moved.example.net", at: "2026-12-11T10:05:00.000Z" },
+    { status: "sent", slug: "same", to: "privacy@same.example.net", at: "2026-12-11T10:00:00.000Z" },
+    { status: "bounced", slug: "same", to: "privacy@same.example.net", at: "2026-12-11T10:05:00.000Z" },
+    { status: "sent", slug: "fine", to: "privacy@fine.example.net", at: "2026-12-11T10:00:00.000Z" },
+    { status: "refused", slug: "never", to: "old@never.example.net", at: "2026-12-11T10:00:00.000Z" },
+  ]
+  const mails = [mail("moved", "privacy@moved.example.net"), mail("same", "privacy@same.example.net"), mail("fine", "dpo@fine.example.net"), mail("never", "Privacy@Never.example.net")]
+  assert.deepEqual(mailsToSend(mails, log).todo.map((m) => m.slug), ["moved", "never"], "a dead address that is still the list's address, and a live one, are left alone")
+  const after = [...log, { status: "sent", slug: "moved", to: "privacy@moved.example.net", at: "2026-12-15T10:00:00.000Z" }, { status: "sent", slug: "never", to: "privacy@never.example.net", at: "2026-12-15T10:00:00.000Z" }]
+  assert.deepEqual(mailsToSend(mails, after).todo, [], "once, not on every pass")
 })

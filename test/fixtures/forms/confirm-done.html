@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixture: a confirmation link that needs nothing more</title>
+</head>
+<body>
+<!-- Synthetic fixture for the ai-data-removal tests. Not a real provider; nothing leaves this page. -->
+<main>
+  <h1>All set</h1>
+  <p>Your email address has been verified. We will now process your opt out.</p>
+  <button type="button" id="other">Continue to our product</button>
+</main>
+<script>
+  window.__clicked = 0;
+  document.getElementById("other").addEventListener("click", function () { window.__clicked++; });
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@ test("help, version and usage errors", () => {
 test("list filters by channel, country and text", () => {
   const forms = run(["list", "--channel", "form"])
   assert.equal(forms.status, 0)
-  assert.match(forms.stdout, /15 of 263 providers/)
+  assert.match(forms.stdout, /19 of 264 providers/)
   const search = run(["list", "--search", "zoominfo"])
   assert.match(search.stdout, /ZoomInfo/)
   const de = run(["list", "--country", "Germany", "--json"])
@@ -112,7 +112,7 @@ test("status reads the logs: sent, due dates, refused, forms, still to do", asyn
   assert.match(out, /6sense <datasubjectrequests@6sense\.com>/)
   assert.match(out, /ZoomInfo on 9 December 2026/)
   assert.match(out, /form of Surfe \(last time: skipped\)/)
-  assert.match(out, /this tool does not read them/)
+  assert.match(out, /Answers arrive in your own inbox\. "ai-data-removal autopilot" reads them for you\./)
   assert.equal(oneMonthAfter(new Date("2026-01-31T10:00:00Z")).toISOString().slice(0, 10), "2026-02-28")
 })
 
@@ -145,4 +145,41 @@ test("commands that need a profile say how to make one", async (t) => {
   const { io, text } = scriptedIo([])
   assert.equal(await main(["preview", "--home", files.home], { io }), 1)
   assert.match(text(), /Run "ai-data-removal setup" first/)
+})
+
+test("handled notes what the person did, for a mail provider and for a form, and --closed closes it", async (t) => {
+  const files = tempHome(t)
+  saveProfile(files.profile, { ...PERSON })
+  const plan = JSON.parse(run(["list", "--channel", "form", "--json"]).stdout)
+  const form = plan.find((p) => p.slug === "zoominfo")
+  assert.ok(form, "ZoomInfo takes only a form")
+  const at = new Date("2026-12-15T10:00:00.000Z")
+  appendEntry(files.sentLog, { status: "sent", slug: "lusha", provider: "Lusha", to: "x@example.net", at: at.toISOString() })
+  appendEntry(files.inboxLog, { key: "1", slug: "lusha", category: "other", forPerson: true, note: "an answer the tool could not place", at: at.toISOString() })
+  appendEntry(files.formsLog, { slug: "zoominfo", outcome: "not_submitted", auto: true, reason: "captcha", detail: "a bot check", at: at.toISOString() })
+  const now = () => new Date("2026-12-15T11:00:00.000Z")
+  const go = async (args) => {
+    const { io, text } = scriptedIo([])
+    const code = await main([...args, "--home", files.home], { io, now, seams: { scheduler: { status: async () => ({ installed: false }) } } })
+    return { code, out: text() }
+  }
+  const left = (out) => out.split("Left for you:")[1]?.split("\n\n")[0] ?? ""
+
+  const before = left((await go(["status"])).out)
+  assert.match(before, /Lusha: an answer the tool could not place/)
+  assert.match(before, /ZoomInfo: the web form is for you/)
+
+  assert.equal((await go(["handled"])).code, 1, "it needs to know which providers")
+  assert.equal((await go(["handled", "--only", "no-such-provider"])).code, 1)
+  const noted = await go(["handled", "--only", "lusha,zoominfo"])
+  assert.equal(noted.code, 0, noted.out)
+  assert.match(noted.out, /2 providers noted\. Nothing was sent\./)
+  const after = (await go(["status"])).out
+  assert.doesNotMatch(left(after), /Lusha|ZoomInfo/)
+  assert.match(after, /Lusha: handled by you, their answer follows/)
+
+  assert.equal((await go(["handled", "--only", "lusha", "--closed"])).code, 0)
+  const end = (await go(["status"])).out
+  assert.match(end, /Answers read by the autopilot: 1 closed/)
+  assert.match(end, /Lusha: closed by you/)
 })

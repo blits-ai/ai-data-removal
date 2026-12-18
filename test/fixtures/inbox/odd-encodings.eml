@@ -1,0 +1,36 @@
+Return-Path: <datenschutz@beispiel-firma.example>
+Delivered-To: alex.examplestone@example.com
+From: =?ISO-8859-1?Q?Bj=F6rn_Ex=E4mpelmann?= <Datenschutz@Beispiel-Firma.example>
+To: "Examplestone, Alex" <alex.examplestone@example.com>,
+ =?UTF-8?Q?Gr=C3=BC=C3=9Fe_Team?= <team@beispiel-firma.example>
+Subject: =?UTF-8?B?SWhyZSBMw7ZzY2hhbmZyYWdlOiBCZXN0w6R0aWd1bmcgdW5kIG7DpGNoc3RlIFNjaHJpdHRl?=
+Date: 11 Dec 2026 09:00:00 +0100
+Message-ID: <20261211080000.GA4711@beispiel-firma.example>
+In-Reply-To: 9f8e7d6c-5b4a-4321-8fed-cba987654321@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_b0undary_42"
+
+This is a multi-part message in MIME format.
+
+--=_b0undary_42
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Guten Tag,
+
+wir haben Ihre Anfrage zur L=C3=B6schung erhalten. Bitte best=C3=A4tigen Si=
+e hier:
+https://datenschutz.beispiel-firma.example/bestaetigen?id=3D77&lang=3Dde
+
+Mit freundlichen Gr=C3=BC=C3=9Fen
+Bj=C3=B6rn Ex=C3=A4mpelmann
+--=_b0undary_42
+Content-Type: text/html; charset=windows-1252
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGJvZHk+PHA+R3V0ZW4gVGFnLDwvcD48cD53aXIgaGFiZW4gSWhyZSBBbmZyYWdlIHp1
+ciBM9nNjaHVuZyBlcmhhbHRlbi4gQml0dGUgYmVzdOR0aWdlbiBTaWUgaGllcjogPGEgaHJlZj0i
+aHR0cHM6Ly9kYXRlbnNjaHV0ei5iZWlzcGllbC1maXJtYS5leGFtcGxlL2Jlc3RhZXRpZ2VuP2lk
+PTc3JmFtcDtsYW5nPWRlIj5BbmZyYWdlIGJlc3TkdGlnZW48L2E+PC9wPjxwPk1pdCBmcmV1bmRs
+aWNoZW4gR3L832VuPGJyPkJq9nJuIEV45G1wZWxtYW5uPC9wPjwvYm9keT48L2h0bWw+
+--=_b0undary_42--

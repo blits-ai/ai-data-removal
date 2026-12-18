@@ -30,8 +30,10 @@ links to the page that says it.
   pages, each with its `sourceUrl`.
 - **`formRecipe`** describes how to fill in the form. Only add one you have
   checked against the live form **without submitting it**, and say in
-  `formRecipeNote`, in one plain sentence, that you did. The tool never presses
-  `submitSelector` and never touches a captcha; `hasCaptcha` must match
+  `formRecipeNote`, in one plain sentence, that you did. The guided `forms`
+  step never presses `submitSelector`; the autopilot does, so `submitSelector`
+  and `success` must be exact. The tool never touches a captcha, and never
+  sends a form that has one that asks for an answer; `hasCaptcha` must match
   `formRecipe.captcha.kind`.
 
 `data/providers.schema.json` describes every field.

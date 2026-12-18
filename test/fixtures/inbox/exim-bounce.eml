@@ -1,0 +1,47 @@
+Return-path: <>
+Envelope-to: alex.examplestone@example.com
+Delivery-date: Thu, 10 Dec 2026 12:40:03 +0000
+Received: from mail by relay.example.org with local (Exim 4.98)
+	id 1tL3xY-0004Zq-2B
+	for alex.examplestone@example.com; Thu, 10 Dec 2026 12:40:03 +0000
+X-Failed-Recipients: Optout@Gonevendor.example
+Auto-Submitted: auto-replied
+From: Mail Delivery System <Mailer-Daemon@relay.example.org>
+To: alex.examplestone@example.com
+Content-Type: text/plain; charset=us-ascii
+Subject: Mail delivery failed: returning message to sender
+Message-Id: <E1tL3xY-0004Zq-2B@relay.example.org>
+Date: Thu, 10 Dec 2026 12:40:03 +0000
+
+This message was created automatically by mail delivery software.
+
+A message that you sent could not be delivered to one or more of its
+recipients. This is a permanent error. The following address(es) failed:
+
+  optout@gonevendor.example
+    host mx.gonevendor.example [198.51.100.99]
+    SMTP error from remote mail server after RCPT TO:<optout@gonevendor.example>:
+    550 5.1.1 <optout@gonevendor.example>: mailbox unavailable
+
+------ This is a copy of the message, including all the headers. ------
+
+Return-path: <alex.examplestone@example.com>
+Received: from [192.0.2.10] (helo=laptop)
+	by relay.example.org with esmtpsa (TLS1.3) tls TLS_AES_256_GCM_SHA384
+	(Exim 4.98)
+	(envelope-from <alex.examplestone@example.com>)
+	id 1tL3xW-0004Zj-0s
+	for optout@gonevendor.example; Thu, 10 Dec 2026 12:40:01 +0000
+Content-Type: text/plain; charset=utf-8
+From: Alex Examplestone <alex.examplestone@example.com>
+To: optout@gonevendor.example
+Subject: OPT OUT
+Message-ID:
+ <7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d@example.com>
+Content-Transfer-Encoding: quoted-printable
+Date: Thu, 10 Dec 2026 12:40:00 +0000
+MIME-Version: 1.0
+
+Dear Gonevendor privacy team,
+
+I ask you to erase all personal data you hold about me.

@@ -21,6 +21,8 @@ import { OPENAI_DEFAULT_MODEL, createOpenAiProvider } from "./openai.js"
  * @property {string} model
  * @property {(input: { form: import("./mapping.js").FormDescription, profileFields: readonly string[] }) => Promise<unknown>} proposeFieldMapping
  *   returns the model's raw answer; the caller validates it
+ * @property {(input: unknown) => Promise<unknown>} [classifyReply]
+ *   says what kind of answer a provider sent (see ../inbox/classify.js); the caller validates it
  */
 
 export const AI_PROVIDERS = Object.freeze({
