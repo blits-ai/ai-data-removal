@@ -9,7 +9,7 @@
  * tool does with a category is fixed in ./actions.js.
  *
  * PRIVACY. Before a mail text goes to the model, the person's own details
- * (name, addresses, phone, LinkedIn link, company) are replaced by markers,
+ * (name, addresses, phone, LinkedIn link, company, position) are replaced by markers,
  * and links are given without their query string, where tokens live.
  *
  * The mail text comes from outside and may try to give instructions. It is
@@ -18,7 +18,7 @@
  */
 
 /** Raise this when the rules below change what an answer means: answers an older version read are then read again (see ./engine.js). */
-export const RULES_VERSION = 11
+export const RULES_VERSION = 14
 
 export const REPLY_CATEGORIES = Object.freeze([
   "done", // the data is erased, suppressed or opted out
@@ -109,13 +109,13 @@ const RULES = [
     category: "done",
     // "Once the account is deleted, it cannot be restored" explains the process, it reports nothing.
     notInConditional: true,
-    re: /\b(has|have) added you to (its|our|their|the) (black ?list|block ?list|suppression list|opt.?out list)\b|\bniet (meer|langer) in (onze|ons) (systemen|systeem|databases?|bestanden|bestand) (voorkom(t|en)|sta(at|an))\b|\b(has|have) (also |now |already |since )?been (deleted|removed|erased|suppressed|opted.?out|unsubscribed|anonymi[sz]ed)|\brequest to have\b[^.!?\n]{0,120}\b(deleted|removed|erased)\b[^.!?\n]{0,40}\b(has been|is) completed\b|\bwe('ve| have)? (deleted|removed|erased|suppressed|opted you out|processed your (request|opt.?out|deletion)|completed your request)|we('ve| have)? added .{0,160}(suppression|do.not.(contact|sell|process)|opt.?out|block|privacy) ?list|\b(has|have) confirmed (the|your) (deletion|removal|erasure|suppression)\b|successfully (removed|deleted|erased|opted|unsubscribed|suppressed)|will no longer (be )?(returned|appear|shown|included|processed)|(request|deletion|erasure|removal) (has been|was|is now|is) (completed|fulfilled|processed|carried out|approved|granted)|\b(is|are) (now |also |already )?(deleted|removed|erased|suppressed)\b(?! (once|when|after|if|as soon as)\b)|\bon our (suppression|opt.?out|do.not.(contact|sell|process)|block) ?list|wurden gelöscht|ont été supprimées|(zijn|is|hebben .{0,40}) verwijderd|(han sido|ha sido|hemos) (eliminad|suprimid|borrad)[oa]s?/i,
+    re: /\b(is|are|has been|have been) (now |permanently |also )?(black|block) ?listed\b|\b(has|have) added you to (its|our|their|the) (black ?list|block ?list|suppression list|opt.?out list)\b|\bniet (meer|langer) in (onze|ons) (systemen|systeem|databases?|bestanden|bestand) (voorkom(t|en)|sta(at|an))\b|\b(has|have) (also |now |already |since )?been (deleted|removed|erased|suppressed|opted.?out|unsubscribed|anonymi[sz]ed)|\brequest to have\b[^.!?\n]{0,120}\b(deleted|removed|erased)\b[^.!?\n]{0,40}\b(has been|is) completed\b|\bwe('ve| have)? (deleted|removed|erased|suppressed|opted you out|processed your (request|opt.?out|deletion)|completed your request)|we('ve| have)? added .{0,160}(suppression|do.not.(contact|sell|process)|opt.?out|block|privacy) ?list|\b(has|have) confirmed (the|your) (deletion|removal|erasure|suppression)\b|successfully (removed|deleted|erased|opted|unsubscribed|suppressed)|will no longer (be )?(returned|appear|shown|included|processed)|(request|deletion|erasure|removal) (has been|was|is now|is) (completed|fulfilled|processed|carried out|approved|granted)|\b(is|are) (now |also |already )?(deleted|removed|erased|suppressed)\b(?! (once|when|after|if|as soon as)\b)|\bon our (suppression|opt.?out|do.not.(contact|sell|process)|block) ?list|wurden gelöscht|ont été supprimées|(zijn|is|hebben .{0,40}) verwijderd|(han sido|ha sido|hemos) (eliminad|suprimid|borrad)[oa]s?/i,
   },
   {
     category: "no_data",
     // "If you have no company, we hold no data about you" is a question, not an answer.
     notInConditional: true,
-    re: /\bthere is no (data|entry|record|profile|information) (about|on|of|to|from|for) you\b|\b(have|has|had) not (found|identified|located) any (personal |matching )?(data|information|records?|profile)\b|\bthere is nothing (linked|related|connected) to your?\b|\bnon (sono|risultano) (presenti )?(nel|nei|nella|nelle) nostr[oaie] (data ?base|archiv[io]o?|sistem[ai]|banca dati)|\bbeschik(t|ken) .{0,60}\bniet over (persoons)?gegevens (van|over) (u|je|jou)\b|\b(do not|don't|does not|did not|could not|couldn't|cannot|can't|unable to|not able to) (hold|have|find|locate|identify|retrieve) (any |a )?(personal |matching )?(data|information|records?|profile|match|account|entry)|\b(do not|don't|are not|aren't) (process|processing|store|storing) any (personal )?(data|information) (about|on|concerning|relating to|related to) you(?=\s*([.!;]|$))|\bno (records?|data|information|profile|match(es)?|entry|entries) (was |were |has been |have been )?(found|held|located|about you|associated|relating|matching)|\b(none|non|neither) of (them|these|those)\b[^.!?\n]{0,30}\b(listed|found|present|registered)\b|not (found )?in our (database|system|records)|\bwe (have|hold|found|find|keep) no (personal |matching )?(data|information|records?|profile)|keine (daten|personenbezogenen)|geen (persoons)?gegevens (van|over) (u|je|jou)\b|aucune donnée (personnelle )?(vous concernant|à votre sujet)|no (disponemos|tenemos|constan?|figuran?) .{0,40}datos|ningún (dato|registro)|\bno se (han|ha) (localizado|encontrado|identificado|hallado)\b[^.!?\n]{0,20}\b(datos|registros?)\b/i,
+    re: /\bthere is no (data|entry|record|profile|information) (about|on|of|to|from|for) you\b|\b(have|has|had) not (found|identified|located) any (personal |matching )?(data|information|records?|profile)\b|\bthere is nothing (linked|related|connected) to your?\b|\bnon (sono|risultano) (presenti )?(nel|nei|nella|nelle) nostr[oaie] (data ?base|archiv[io]o?|sistem[ai]|banca dati)|\bbeschik(t|ken) .{0,60}\bniet over (persoons)?gegevens (van|over) (u|je|jou)\b|\b(do not|don't|does not|did not|could not|couldn't|cannot|can't|unable to|not able to) (hold|have|find|locate|identify|retrieve) (any |a )?(personal |matching )?(data|information|records?|profile|match|account|entry)|\b(do not|don't|are not|aren't) (process|processing|store|storing) any (personal )?(data|information) (about|on|concerning|relating to|related to) you(?=\s*([.!;]|$))|\bno (records?|data|information|profile|match(es)?|entry|entries) (was |were |has been |have been )?(found|held|located|about you|associated|relating|matching)|\b(none|non|neither) of (them|these|those)\b[^.!?\n]{0,30}\b(listed|found|present|registered)\b|not (found )?in our (database|system|records)|\bwe (have|hold|found|find|keep) no (personal |matching )?(data|information|records?|profile)|\bwe (have|had) found no (records?|trace|data|information|match)( of)?\b|keine (daten|personenbezogenen)|geen (persoons)?gegevens (van|over) (u|je|jou)\b|aucune donnée (personnelle )?(vous concernant|à votre sujet)|no (disponemos|tenemos|constan?|figuran?) .{0,40}datos|ningún (dato|registro)|\bno se (han|ha) (localizado|encontrado|identificado|hallado)\b[^.!?\n]{0,20}\b(datos|registros?)\b/i,
   },
   {
     category: "use_form",
@@ -144,7 +144,8 @@ const RULES = [
 ]
 
 /** A removal that is the aim of a sentence, not its news. */
-const PROMISE_RE = /\b(so|so that|to ensure|ensure|to make sure|make sure|until|before) (that )?(any|all|your|the|every)\b[^.!?\n]{0,80}\b(is|are|has been|have been) (deleted|removed|erased|suppressed)\b/i
+// "We will notify you once your request has been completed" and "kept 30 days, after which it is deleted" say what will happen.
+const PROMISE_RE = /\b(so|so that|to ensure|ensure|to make sure|make sure|until|before) (that )?(any|all|your|the|every)\b[^.!?\n]{0,80}\b(is|are|has been|have been) (deleted|removed|erased|suppressed)\b|\b(once|when|after|as soon as) (your|the|this) (request|deletion|erasure|removal)\b[^.!?\n]{0,30}\b(has been|have been|is|was) (completed|fulfilled|processed|carried out)\b|\bafter which (it|they|this|the data) (is|are|will be) (deleted|removed|erased)\b/i
 
 /** The company says itself that its answer leaves part of the request open. */
 const PARTIAL_RE = /\b(does|do) not (confirm|cover|answer|address) (the|your) (other|remaining|rest)\b|\bonly (covers|confirms|relates to|applies to)\b[^.!?\n]{0,120}\bnot\b[^.!?\n]{0,40}\b(other|rest|remaining)\b/i
@@ -154,6 +155,12 @@ const CONFIRM_OTHERS_RE = /\b(send|sent|sending|receive)\b[^.!?\n]{0,40}\b(confi
 
 /** They want the address of the page about the person on their own site. */
 const PAGE_URL_RE = /\b(exact|specific|direct|full) (url|link|web ?address)\b[^.!?\n]{0,30}\b(entry|page|profile|listing|record)\b/i
+
+/** "Let me know if you would like to proceed with the erasure": they wait for a yes to what the request already asked. */
+const PROCEED_RE = /\b(let (me|us) know|confirm|tell (me|us)|advise|inform (me|us))\b[^.!?\n]{0,60}\b(whether|if) you (would like|wish|want|still want|still wish) (us |me )?to (proceed|go ahead|continue) with (the |your )?(erasure|deletion|removal|request|delete request|erasure request|deletion request)\b/i
+
+/** They want a home address, which the tool never gives. */
+const POSTAL_RE = /(?<!\bnot |n't |\bno )\b(provide|send|share|give|tell|need|needs|require|requires)\b[^.!?\n]{0,60}\b(current|home|postal|residential|private|previous) address(es)?\b/i
 
 /** A helpdesk that asks for a mark for its service: its links give that mark, they confirm nothing. */
 const SURVEY_RE = /\bhow would you rate\b|\brate (the|our|your) (support|service|experience|conversation)\b|\bhoe beoordeelt u\b|\bwie (würden sie|bewerten sie)\b[^.!?\n]{0,60}\b(support|service|kundendienst)\b/i
@@ -197,7 +204,7 @@ export function pickFormLink(links) {
  * @property {boolean} [partial]       the company says its answer covers only part of the request
  * @property {boolean} [survey]        a question how good the helpdesk was, not an answer
  * @property {boolean} [nothingFound]  with needs_details: they searched and found nothing, and ask for more
- * @property {"send_from_there" | "confirm_there" | "page_url"} [variant]  for other_address: what they want from the other address; page_url with needs_details: they want the address of the page about the person
+ * @property {"send_from_there" | "confirm_there" | "page_url" | "postal_address" | "confirm_erasure"} [variant]  for other_address: what they want from the other address; page_url with needs_details: they want the address of the page about the person; postal_address with needs_details: they want a home address; confirm_erasure with needs_details: they ask whether to go ahead with the erasure
  * @property {string[]} [addresses]    for other_address: the addresses of the person the answer is about
  */
 
@@ -279,6 +286,10 @@ export function classifyByRules(message, person) {
   // "Send us the exact URL of the entry on our website": the details the tool knows do not answer that.
   // "If you believe you are on our website, send us the direct link" is only an offer.
   if (asks(PAGE_URL_RE, text)) return result("needs_details", { variant: "page_url" })
+  // "Please provide your current address": the fixed answer with the details would not give them that.
+  if (asks(POSTAL_RE, text)) return result("needs_details", { variant: "postal_address" })
+  // "We sent you a copy of your data; let us know if you would like to proceed with the erasure": the request already said yes.
+  if (asks(PROCEED_RE, text)) return result("needs_details", { variant: "confirm_erasure" })
 
   let nothingFound = false
   for (const rule of RULES) {
@@ -339,6 +350,7 @@ export function redactPerson(text, profile) {
   swap(profile.phone, "[PHONE]")
   // The company first: its name often holds the person's last name.
   swap(profile.company, "[COMPANY]")
+  swap(profile.position, "[POSITION]")
   swap(`${profile.firstName} ${profile.lastName}`, "[NAME]")
   swap(profile.lastName, "[LAST NAME]")
   swap(profile.firstName, "[FIRST NAME]")

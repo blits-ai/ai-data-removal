@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 (2026-12-24)
+
+A company that holds a narrow group of people only no longer gets mail from everyone.
+
+- New in the provider list: `scope`, the only people a company holds data about, with the page that says so. `setup` shows it and asks whether that is you, only when the company covers a country you live or work in. Without a yes the company gets no request. A profile made before this version sends such a company nothing until you ran `setup` again; `preview` and `status` say so.
+- New in the provider list: `asksFor`, the details a company needs besides a name to find you (`company`, `position`). `setup` asks your position after a yes to such a company. The position stands in the request to that company only, never in the others.
+- New group `business_information`, for a company register or credit information company that lists people by their link to a company.
+- Provider list: Informa D&B is a business information company, not a contact database. It holds sole traders in Spain and people linked to a company registered in Spain, and it needs the company and the position to find a person.
+- The request texts are version 1.1: one new line, "Position:", which is left out unless the company asks for it and you gave one.
+- An older copy of the tool cannot read this list (`update-data` says the list did not pass the checks and keeps the list it has). Run the tool again with `npx github:blits-ai/ai-data-removal` to get this version.
+
 ## 1.1.0 (2026-12-11)
 
 The tool can now do the whole job on its own.
@@ -35,6 +46,9 @@ The tool can now do the whole job on its own.
 - "If you believe you are on our website, send us the link" is an offer, not a question: an answer that found nothing now closes the request. Receipts in Norwegian, Swedish and Danish are recognised.
 - Provider list: Dropcontact added (264 companies now).
 - "No se han localizado datos" (Spanish for "no data found") closes the request. A helpdesk that only writes to follow up on the request counts as a receipt, not as an open question.
+- An answer that asks for your home address is left for you: the tool never gives it. "We will tell you once your request has been completed" and "after which it is deleted" no longer count as a confirmed removal.
+- "Your details are blacklisted from our systems" counts as a confirmed removal.
+- An answer that asks whether to go ahead with the erasure gets one fixed yes. "We have found no record of your name" closes the request.
 - A request you closed yourself with `handled --closed` before its mail went out no longer gets that mail.
 - `setup` says what more than one email address means: some companies want a confirmation or a request from each address itself.
 - README: a section on what to expect, from real runs of the tool.

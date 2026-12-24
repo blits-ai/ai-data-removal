@@ -51,6 +51,27 @@ test("the checks catch a broken entry", () => {
   assert.ok(schemaErrors.some((e) => e.includes("unknown key extra")))
 })
 
+test("a scope is part of a sentence with a source, and a provider can only ask for details the tool knows", () => {
+  const scoped = DATA.providers.filter((p) => p.scope)
+  assert.ok(scoped.length >= 1)
+  for (const p of scoped) {
+    assert.match(p.scope.text, /^[a-z]/, p.slug)
+    assert.doesNotMatch(p.scope.text, /[.!?]$|[–—]| - /, p.slug)
+    assert.match(p.scope.sourceUrl, /^https:\/\//, p.slug)
+  }
+  const broken = structuredClone(DATA)
+  const informa = broken.providers.find((p) => p.slug === "informa-dnb")
+  informa.scope.text = "People linked to a company."
+  const { errors } = checkRegistry(broken)
+  assert.ok(errors.some((e) => e.includes("starts with a lower case letter")))
+  assert.ok(errors.some((e) => e.includes("ends without a full stop")))
+  informa.asksFor = ["passport"]
+  informa.group = "register"
+  const schemaErrors = validate(providersSchema(), broken)
+  assert.ok(schemaErrors.some((e) => e.includes("asksFor")))
+  assert.ok(schemaErrors.some((e) => e.includes("group: must be one of")))
+})
+
 test("the recipe notes are plain, public sentences", () => {
   for (const p of DATA.providers.filter((x) => x.formRecipeNote)) {
     const note = p.formRecipeNote

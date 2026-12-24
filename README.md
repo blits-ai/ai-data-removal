@@ -58,6 +58,7 @@ You type your app password once (hidden) and say yes once. From then on the tool
    | confirm through this link | opens the link in the browser and presses the one confirm button, only when the page is on the company's own website |
    | use our web form | fills in and sends that form, at the address the answer itself names when that is on the company's own website; when it cannot (a captcha), answers with the fixed text that the request by mail stands |
    | prove who you are, or give more details | answers once with the fixed text that holds your details and says no identity document is needed for this |
+   | shall we go ahead with the erasure? | answers once with the fixed yes, since the request already asked for it |
    | a secure message waits on our site | leaves it for you: the answer only opens on the company's own site, often after a consent screen the tool accepts for nobody |
    | send it from the address it is about, or confirm in a mail we send to your other address | leaves it for you, and names the addresses: the tool reads and sends from one mailbox |
    | we refuse, or anything unclear | leaves it for you, and says so in `status` |
@@ -115,6 +116,8 @@ npx ai-data-removal setup
 
 The tool asks your first and last name, the email address or addresses to remove, the country you live in, and the countries you work in (optional). Some forms ask for a LinkedIn profile link, a company or a phone number; those are optional too.
 
+A few companies on the list hold data about a narrow group of people only, for example a business register that lists the directors and shareholders of companies in one country. When such a company covers a country you live or work in, `setup` tells you which people it holds and asks whether that is you. Without a yes it gets no request: it would only have to answer that it holds nothing about you. After a yes, `setup` asks your position at the company when that company needs it to find you. Your position goes to that company alone.
+
 The details are saved in `~/.ai-data-removal/profile.json`, a file only your user can read.
 
 ### 2. Preview: `preview`
@@ -134,7 +137,7 @@ Which text a company gets:
 - **The GDPR text** when you live in the EU, the EEA or the UK, or the company is established there. It asks for erasure under Article 17, objects to direct marketing under Article 21, asks where the data came from (Article 15), asks the company to tell the customers and suppliers it shared your data with (Article 19), and reminds it of the one month it has to act (Article 12).
 - **The plain text** otherwise. It asks the same things without citing a law.
 
-A company whose data covers only some countries gets a request only when you live or work in one of them.
+A company whose data covers only some countries gets a request only when you live or work in one of them. A company that holds a narrow group of people only gets a request only when you said in `setup` that the group fits you.
 
 ### 3. Send the mails: `send`
 

@@ -6,8 +6,29 @@
 
 import MailComposer from "nodemailer/lib/mail-composer"
 import { countryName } from "../countries.js"
+import { positionFor } from "../jurisdiction.js"
 import { fullName } from "../profile.js"
 import { TEXT_VERSION, TEXTS, fillTemplate } from "../texts.js"
+
+/**
+ * What the placeholders of a text stand for, for one person and one provider.
+ * The request and every follow up use this, so they name the same details.
+ * @param {import("../profile.js").Profile} profile
+ * @param {import("../registry.js").Provider} provider
+ * @returns {Record<string, string>}
+ */
+export function textValues(profile, provider) {
+  return {
+    provider_name: provider.name,
+    full_name: fullName(profile),
+    company: profile.company ?? "",
+    position: positionFor(provider, profile),
+    country_name: countryName(profile.countryCode),
+    linkedin_url: profile.linkedinUrl ?? "",
+    emails: profile.emails.join(", "),
+    phone: profile.phone ?? "",
+  }
+}
 
 /**
  * The request text of one provider, filled with the profile.
@@ -19,16 +40,7 @@ import { TEXT_VERSION, TEXTS, fillTemplate } from "../texts.js"
 export function renderRequest(profile, provider, textKind) {
   const text = TEXTS[textKind]
   if (!text) throw new Error(`Unknown text kind ${textKind}`)
-  const values = {
-    provider_name: provider.name,
-    full_name: fullName(profile),
-    company: profile.company ?? "",
-    country_name: countryName(profile.countryCode),
-    linkedin_url: profile.linkedinUrl ?? "",
-    emails: profile.emails.join(", "),
-    phone: profile.phone ?? "",
-  }
-  return { subject: subjectFor(provider.subjectPrefix, text.subject), body: fillTemplate(text.body, values) }
+  return { subject: subjectFor(provider.subjectPrefix, text.subject), body: fillTemplate(text.body, textValues(profile, provider)) }
 }
 
 /**

@@ -3,7 +3,7 @@
  * provider's own thread, with one of the fixed texts of ../texts.js.
  */
 
-import { countryName } from "../countries.js"
+import { textValues } from "../mail/build.js"
 import { fullName } from "../profile.js"
 import { REPLY_TEXTS, TEXT_VERSION, fillTemplate } from "../texts.js"
 import { bareId } from "./match.js"
@@ -24,7 +24,7 @@ export const MAX_REPLIES_PER_PROVIDER = 2
  * @property {string} text
  * @property {"gdpr" | "plain"} textKind
  * @property {string} textVersion
- * @property {"use_form" | "needs_identity" | "needs_details"} replyKind
+ * @property {"use_form" | "needs_identity" | "needs_details" | "confirm_erasure"} replyKind
  * @property {Record<string, string>} headers
  */
 
@@ -45,7 +45,7 @@ export function replyAddress(message, provider) {
  * @param {Object} options
  * @param {import("../profile.js").Profile} options.profile
  * @param {import("../plan.js").PlanItem} options.item
- * @param {"use_form" | "needs_identity" | "needs_details"} options.kind
+ * @param {"use_form" | "needs_identity" | "needs_details" | "confirm_erasure"} options.kind
  * @param {Record<string, any>} options.message the provider's mail this answers
  * @param {string} options.fromAddress
  * @returns {ReplyMail | null} null when there is no address to answer
@@ -56,15 +56,7 @@ export function buildReplyMail({ profile, item, kind, message, fromAddress }) {
   if (!template) throw new Error(`Unknown follow up text ${kind}`)
   const to = replyAddress(message, provider)
   if (!to) return null
-  const text = fillTemplate(template, {
-    provider_name: provider.name,
-    full_name: fullName(profile),
-    company: profile.company ?? "",
-    country_name: countryName(profile.countryCode),
-    linkedin_url: profile.linkedinUrl ?? "",
-    emails: profile.emails.join(", "),
-    phone: profile.phone ?? "",
-  })
+  const text = fillTemplate(template, textValues(profile, provider))
   const subject = String(message.subject ?? "").trim()
   const headers = {}
   const id = bareId(message.messageId)

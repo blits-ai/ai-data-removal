@@ -20,7 +20,7 @@ import { validate } from "./schema.js"
  * @property {string} seoName
  * @property {string | null} legalEntity
  * @property {string | null} countryCode
- * @property {"contact_database" | "data_source"} group
+ * @property {"contact_database" | "data_source" | "business_information"} group
  * @property {1 | 2 | 3 | null} tier
  * @property {string[]} namedBy
  * @property {"mail" | "form" | "both"} channel
@@ -37,6 +37,8 @@ import { validate } from "./schema.js"
  * @property {Array<{ text: string, sourceUrl: string }>} dataSources
  * @property {Array<{ text: string, sourceUrl: string }>} comesBack
  * @property {string[]} regions
+ * @property {{ text: string, sourceUrl: string } | null} [scope]  the only people it holds data about
+ * @property {Array<"company" | "position">} [asksFor]  details it needs besides a name to find a person
  * @property {string[]} trustedDomains
  * @property {any | null} formRecipe
  * @property {string | null} formRecipeNote
@@ -107,6 +109,9 @@ export function checkRegistry(data) {
       errors.push(`${at}: formRecipeNote without a formRecipe`)
     }
     if (p.group === "data_source" && p.tier === null) warnings.push(`${at}: a data_source without a tier`)
+    if (p.scope && /^[A-Z][a-z]/.test(p.scope.text)) errors.push(`${at}: scope.text follows "holds personal data about", so it starts with a lower case letter`)
+    if (p.scope && /[.!?]\s*$/.test(p.scope.text)) errors.push(`${at}: scope.text is part of a sentence, so it ends without a full stop`)
+    if (p.group === "business_information" && !p.scope) warnings.push(`${at}: a business_information provider without a scope, so everyone in its regions gets asked to write to it`)
   }
   return { errors, warnings }
 }

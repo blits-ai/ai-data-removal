@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-17",
+  "updated": "2026-12-24",
   "license": "CC BY 4.0",
   "source": "https://github.com/blits-ai/ai-data-removal",
   "providers": [
@@ -5580,7 +5580,7 @@
       "seoName": "Informa D&B",
       "legalEntity": "INFORMA D&B, S.A.U. (S.M.E.), NIF A80192727 (CESCE group)",
       "countryCode": "ES",
-      "group": "contact_database",
+      "group": "business_information",
       "tier": null,
       "namedBy": [],
       "channel": "mail",
@@ -5617,12 +5617,20 @@
       "regions": [
         "ES"
       ],
+      "scope": {
+        "text": "sole traders in Spain, and people who are or were linked to a company registered in Spain, for example as director, legal representative, manager, shareholder or contact person",
+        "sourceUrl": "https://www.informa.es/textos-legales#privacidadbd"
+      },
+      "asksFor": [
+        "company",
+        "position"
+      ],
       "trustedDomains": [
         "informa.es"
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-24"
     },
     {
       "slug": "informa-techtarget",

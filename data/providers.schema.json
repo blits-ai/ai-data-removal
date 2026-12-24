@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/blits-ai/ai-data-removal/main/data/providers.schema.json",
   "title": "AI Data Removal provider registry",
-  "description": "B2B contact databases and data vendors, with the address or form where a person asks them to delete their personal data. Every fact carries the link to the provider's own page that states it.",
+  "description": "B2B contact databases, data vendors and business information companies, with the address or form where a person asks them to delete their personal data. Every fact carries the link to the provider's own page that states it.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "updated", "license", "source", "providers"],
@@ -109,7 +109,7 @@
         "seoName": { "type": "string", "minLength": 1, "maxLength": 120 },
         "legalEntity": { "$ref": "#/$defs/nullableText" },
         "countryCode": { "anyOf": [{ "$ref": "#/$defs/countryCode" }, { "type": "null" }], "description": "Where the provider is established. Decides, with where the person lives, whether the GDPR text is sent." },
-        "group": { "enum": ["contact_database", "data_source"], "description": "contact_database: a database sales tools search; data_source: a vendor that supplies such databases." },
+        "group": { "enum": ["contact_database", "data_source", "business_information"], "description": "contact_database: a database sales tools search; data_source: a vendor that supplies such databases; business_information: a company register or credit information company that lists people by their link to a company." },
         "tier": { "enum": [1, 2, 3, null], "description": "How many sales tools name it as a source: 1 (five or more), 2 (two to four), 3 (one)." },
         "namedBy": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
         "channel": { "enum": ["mail", "form", "both"], "description": "How the provider takes a request: by mail, only by its web form, or both." },
@@ -126,6 +126,16 @@
         "dataSources": { "type": "array", "items": { "$ref": "#/$defs/sourcedFact" } },
         "comesBack": { "type": "array", "items": { "$ref": "#/$defs/sourcedFact" } },
         "regions": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/countryCode" }, "description": "When not empty: the only countries the provider's data covers." },
+        "scope": {
+          "anyOf": [{ "$ref": "#/$defs/sourcedFact" }, { "type": "null" }],
+          "description": "Optional. The only people the provider holds data about, when that is a narrow group. The text follows the words \"holds personal data about\" and starts with a lower case letter. The tool asks the person whether this fits them and sends no request until they say yes."
+        },
+        "asksFor": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["company", "position"] },
+          "description": "Optional. Details the provider needs besides a name to find a person: the company they are linked to, their position there. A position is only ever sent to a provider that lists it here."
+        },
         "trustedDomains": {
           "type": "array",
           "minItems": 1,

@@ -25,6 +25,19 @@ links to the page that says it.
   it only takes its form, `both` when it takes either.
 - **`regions`** stays empty unless the provider's own page says its data covers
   only some countries.
+- **`group`** is `contact_database` for a database that sales tools search,
+  `data_source` for a vendor behind such databases, and `business_information`
+  for a company register or credit information company that lists people by
+  their link to a company.
+- **`scope`** (optional) names the only people a provider holds data about,
+  when that is a narrow group, with the page that says so. The text follows the
+  words "holds personal data about", so it starts with a lower case letter and
+  has no full stop. The tool asks the person whether the group fits them and
+  sends no request without a yes, so only add a scope the provider's own pages
+  support.
+- **`asksFor`** (optional) lists what the provider needs besides a name to
+  find a person: `company`, `position`. A position is sent only to a provider
+  that lists it.
 - **`checkedOn`** is the day you checked the entry on the provider's site.
 - **`dataSources` and `comesBack`** are short facts from the provider's own
   pages, each with its `sourceUrl`.

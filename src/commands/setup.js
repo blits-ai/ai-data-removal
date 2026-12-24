@@ -1,11 +1,16 @@
 /**
  * `setup`: ask the details the requests are made from and save the profile.
+ *
+ * A provider that holds a narrow group of people only (its `scope` in the
+ * list) gets its own yes or no question, when it covers a country the person
+ * lives or works in. Without a yes it gets no request.
  */
 
 import { countryName, parseCountry } from "../countries.js"
+import { isRegionLeftOut } from "../jurisdiction.js"
 import { ensureHome } from "../paths.js"
 import { fullName, isEmail, isLinkedinUrl, isPhone, loadProfile, parseProfile, saveProfile } from "../profile.js"
-import { parseList } from "./common.js"
+import { parseList, registryFor } from "./common.js"
 
 async function askUntil(io, question, defaultValue, parse) {
   for (;;) {
@@ -73,6 +78,21 @@ export async function setupCommand(ctx) {
       return { ok: true, value: codes }
     },
   )
+  // One question per provider that holds a narrow group of people only.
+  const scoped = registryFor(ctx).registry.providers.filter((p) => p.scope && !isRegionLeftOut(p.regions, [countryCode, ...workCountryCodes]))
+  const scopes = {}
+  if (scoped.length > 0) {
+    io.say("")
+    io.say(`${scoped.length === 1 ? "One company on the list holds" : "Some companies on the list hold"} data about a narrow group of people only. A request is sent only if you say the group fits you.`)
+    for (const p of scoped) {
+      io.say(`  ${p.name} holds personal data about ${p.scope.text}.`)
+      scopes[p.slug] = await io.confirm(`  Is that you?`, existing?.scopes?.[p.slug] === true)
+    }
+  }
+  const confirmed = scoped.filter((p) => scopes[p.slug])
+  const wantsCompany = confirmed.filter((p) => (p.asksFor ?? []).includes("company"))
+  const wantsPosition = confirmed.filter((p) => (p.asksFor ?? []).includes("position"))
+
   io.say("")
   io.say("Some forms ask for the next three. They are optional.")
   const linkedinUrl = await askUntil(
@@ -83,8 +103,17 @@ export async function setupCommand(ctx) {
   )
   const company = await askUntil(io, "Company:", existing?.company ?? "", optional((v) => v.length <= 200, "Keep it under 200 characters."))
   const phone = await askUntil(io, "Phone number:", existing?.phone ?? "", optional(isPhone, "Use digits, spaces and a leading + only."))
+  let position = existing?.position ?? null
+  if (wantsPosition.length > 0) {
+    io.say("")
+    io.say(`${wantsPosition.map((p) => p.name).join(", ")} ${wantsPosition.length === 1 ? "files" : "file"} people by company and cannot find you by name alone. Your position is sent to no other company.`)
+    position = await askUntil(io, "Your position at that company (such as director or shareholder):", existing?.position ?? "", optional((v) => v.length <= 200, "Keep it under 200 characters."))
+  }
+  if (!company && wantsCompany.length > 0) {
+    io.say(`You gave no company, so ${wantsCompany.map((p) => p.name).join(", ")} may not find you. Run setup again to add it.`)
+  }
 
-  const parsed = parseProfile({ firstName, lastName, emails, countryCode, workCountryCodes, linkedinUrl, company, phone, mail: existing?.mail ?? null })
+  const parsed = parseProfile({ firstName, lastName, emails, countryCode, workCountryCodes, linkedinUrl, company, position, phone, scopes, mail: existing?.mail ?? null })
   if (!parsed.ok) throw new Error(parsed.errors.join("; "))
   saveProfile(files.profile, parsed.profile)
   const p = parsed.profile

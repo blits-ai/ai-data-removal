@@ -12,6 +12,12 @@
  * THE REGION RULE. A provider whose data covers only some countries (a non
  * empty `regions` list) gets a request only when the country the person lives
  * in, or a country they work in, is one of them.
+ *
+ * THE SCOPE RULE. A provider that holds data about a narrow group of people
+ * only (a `scope` in data/providers.json, such as people linked to a company
+ * registered in one country) gets a request only after the person said, in
+ * `setup`, that the group fits them. No answer counts as no: such a provider
+ * should not get mail from people it holds nothing about.
  */
 
 import { inGdprArea } from "./countries.js"
@@ -37,6 +43,28 @@ export function isRegionLeftOut(regions, personCountries) {
   const list = (regions ?? []).map((r) => r.toUpperCase())
   if (list.length === 0) return false
   return !personCountries.some((c) => list.includes(String(c).toUpperCase()))
+}
+
+/**
+ * True when a provider with a `scope` was not confirmed by the person, so it
+ * gets no request.
+ * @param {{ slug: string, scope?: { text: string } | null }} provider
+ * @param {{ scopes?: Record<string, boolean> }} profile
+ */
+export function isScopeLeftOut(provider, profile) {
+  if (!provider.scope) return false
+  return profile.scopes?.[provider.slug] !== true
+}
+
+/**
+ * The details a provider gets besides the ones every request carries. A
+ * position goes only to a provider that asks for it (`asksFor`), so it is not
+ * handed to every company on the list.
+ * @param {{ asksFor?: string[] }} provider
+ * @param {{ position?: string | null }} profile
+ */
+export function positionFor(provider, profile) {
+  return (provider.asksFor ?? []).includes("position") ? (profile.position ?? "") : ""
 }
 
 /**

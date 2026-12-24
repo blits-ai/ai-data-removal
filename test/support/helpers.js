@@ -46,7 +46,9 @@ export const PERSON = Object.freeze({
   workCountryCodes: ["DE"],
   linkedinUrl: "https://www.linkedin.com/in/alex-examplestone-synthetic",
   company: "Examplestone Widgets",
+  position: null,
   phone: "+44 7700 900123",
+  scopes: {},
   mail: null,
 })
 

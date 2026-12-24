@@ -219,7 +219,7 @@ test("a follow up answers in the provider's thread with a fixed text and the per
   assert.match(mail.text, /alex\.examplestone@example\.com, alex@example\.org/)
   assert.doesNotMatch(mail.text, /\{[a-z_]+\}/)
   // No dash is used as punctuation in any follow up text.
-  for (const kind of ["use_form", "needs_identity", "needs_details"]) {
+  for (const kind of ["use_form", "needs_identity", "needs_details", "confirm_erasure"]) {
     const m = buildReplyMail({ profile: PERSON, item, kind, message: answer, fromAddress: PERSON.emails[0] })
     assert.doesNotMatch(m.text, /[–—]| - /)
   }
@@ -544,4 +544,34 @@ test("answers of 18 December that were misread", () => {
   const read = (text) => classifyByRules({ subject: "Request to erase my personal data under Article 17 GDPR", text, links: [] }, { emails: ["jane@example.com", "jane@work.example"], mailbox: "jane@example.com" })
   assert.equal(read("Muy Sr. Doe,\nEn relación con su solicitud, le informamos de que, tras realizar una búsqueda razonable en nuestros sistemas conforme a los datos facilitados, no se han localizado datos personales coincidentes. Si dispone de una URL, sociedad, cargo o referencia adicional, puede facilitárnosla para realizar una comprobación complementaria.").category, "no_data")
   assert.equal(read("Hi Jane, I'm writing to follow up on your request to erase records matching your name and email addresses. If you still need help, please reply at your convenience with any further details or concerns about this request.").category, "acknowledged")
+})
+
+test("answers of 20 December that were misread", () => {
+  const read = (text) => classifyByRules({ subject: "Request to erase my personal data under Article 17 GDPR", text, links: [] }, { emails: ["jane@example.com", "jane@work.example"], mailbox: "jane@example.com" })
+  const postal = read("We have not yet been able to search the relevant systems because the information you have provided is not sufficient. Our search process requires both your full name and a full postal address that identifies the premise.\n\nTo allow us to complete our search, please provide your current address and any previous address(es) that may be relevant.\n\nCustomer data is retained only for the period specified by the customer, up to a maximum of 30 days, after which it is deleted.")
+  assert.deepEqual([postal.category, postal.variant], ["needs_details", "postal_address"])
+  assert.equal(read("Thank you for reaching out. We acknowledge receipt of your request.\n\nWe process manual removal requests on a monthly basis and will notify you via email once your request has been completed.\n\nNo further action is required on your part at this time.").category, "acknowledged")
+  assert.equal(read("We have deleted your profile. We do not need your home address for this.").category, "done")
+})
+
+test("answers of 22 December that were misread", () => {
+  const read = (text) => classifyByRules({ subject: "Request to erase my personal data under Article 17 GDPR", text, links: [] }, { emails: ["jane@example.com", "jane@work.example"], mailbox: "jane@example.com" })
+  assert.equal(read("Hi Jane,\n\nHope you are well and sorry for any inconvenience caused.\n\nWe confirm that your phone number is blacklisted from our systems permanently at the time of your request.\n\n1. Regarding our data sources: public profile pages.\n\n2, 3 have been completed.").category, "done")
+  assert.notEqual(read("Your address is not blacklisted yet. We will look into your request.").category, "done")
+})
+
+test("answers of 24 December that were misread", async () => {
+  const read = (text) => classifyByRules({ subject: "Request to erase my personal data under Article 17 GDPR", text, links: [] }, { emails: ["jane@example.com", "jane@work.example"], mailbox: "jane@example.com" })
+  const proceed = read("Dear Jane,\n\nFollowing on from my previous email, I'm writing to inform you that we have now completed the processing of your request.\n\nAttached, you will find a copy of our Article 15 response.\n\nI would appreciate it if you could confirm receipt of this response and let me know if you would like to proceed with the erasure of your data. We will process your request in accordance with applicable legal requirements and inform you once it has been completed.")
+  assert.deepEqual([proceed.category, proceed.variant], ["needs_details", "confirm_erasure"])
+  assert.equal(read("We have checked our systems and platforms using the name and email addresses provided, and can confirm that we have found no record of either your name or any of the email addresses.").category, "no_data")
+
+  // The tool answers such a question once with the fixed yes, never twice.
+  const ask = (id) => msg({ messageId: id, inReplyTo: "req-alpha@mail.example.com", text: "Please let us know whether you would like us to proceed with the deletion." })
+  const first = await decide({ messages: [ask("p1"), ask("p2")], matcher: matcher(), plan: plan(), profile: PERSON, inboxEntries: [], ai: null, urlIsTrusted })
+  assert.deepEqual(first.map((d) => [d.action, d.replyKind, d.forPerson]), [["reply", "confirm_erasure", false], ["none", null, true]])
+  const item = plan().find((i) => i.provider.slug === "alpha")
+  const mail = buildReplyMail({ profile: PERSON, item, kind: "confirm_erasure", message: ask("p1"), fromAddress: PERSON.emails[0] })
+  assert.match(mail.text, /Yes, please go ahead with the erasure/)
+  assert.doesNotMatch(mail.text, /\{[a-z_]+\}/)
 })

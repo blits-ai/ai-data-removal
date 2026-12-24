@@ -14,19 +14,21 @@
  *
  * A placeholder is `{name}` from PLACEHOLDERS. A line whose placeholders are
  * all empty is left out, so "Company: {company}" disappears for a person who
- * gave no company. An unknown placeholder throws.
+ * gave no company. An unknown placeholder throws. The position line is filled
+ * in only for a provider that asks for it (positionFor in ./jurisdiction.js).
  *
  * A change to the wording is a new TEXT_VERSION: the log records the version
  * each mail went out in.
  */
 
-export const TEXT_VERSION = "1.0"
+export const TEXT_VERSION = "1.1"
 
 /** The values a text may use. */
 export const PLACEHOLDERS = Object.freeze([
   "provider_name",
   "full_name",
   "company",
+  "position",
   "country_name",
   "linkedin_url",
   "emails",
@@ -36,6 +38,7 @@ export const PLACEHOLDERS = Object.freeze([
 const DETAILS = [
   "Name: {full_name}",
   "Company: {company}",
+  "Position: {position}",
   "Country: {country_name}",
   "LinkedIn profile: {linkedin_url}",
   "Email addresses: {emails}",
@@ -111,8 +114,10 @@ export const TEXTS = Object.freeze({
  *                   be sent by the tool (a captcha, a field the profile lacks)
  *   needs_identity  the provider asks for proof of identity
  *   needs_details   the provider asks which address or profile is meant
+ *   confirm_erasure the provider asks whether it should go ahead with the
+ *                   erasure the request already asked for
  *
- * @type {Record<"use_form" | "needs_identity" | "needs_details", Record<TextKind, string>>}
+ * @type {Record<"use_form" | "needs_identity" | "needs_details" | "confirm_erasure", Record<TextKind, string>>}
  */
 export const REPLY_TEXTS = Object.freeze({
   use_form: Object.freeze({
@@ -189,6 +194,26 @@ export const REPLY_TEXTS = Object.freeze({
       ...DETAILS,
       "",
       "If you need one more specific detail, tell me which one. Please confirm the deletion by replying to this email.",
+      "",
+      ...SIGN_OFF,
+    ].join("\n"),
+  }),
+  confirm_erasure: Object.freeze({
+    gdpr: [
+      "Dear {provider_name} privacy team,",
+      "",
+      "Thank you for your answer. Yes, please go ahead with the erasure. As my request said, please erase all personal data you hold about me under Article 17 of the GDPR, stop any use of it for direct marketing (Article 21) and keep only what you need to make sure I am not added again.",
+      "",
+      "Please confirm the erasure by replying to this email.",
+      "",
+      ...SIGN_OFF,
+    ].join("\n"),
+    plain: [
+      "Dear {provider_name} privacy team,",
+      "",
+      "Thank you for your answer. Yes, please go ahead with the deletion. As my request said, please delete all personal data you hold about me, stop any use of it for marketing and keep only what you need to make sure I am not added again.",
+      "",
+      "Please confirm the deletion by replying to this email.",
       "",
       ...SIGN_OFF,
     ].join("\n"),

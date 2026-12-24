@@ -57,7 +57,7 @@ test("no text speaks for someone else, names a third party sender or uses a dash
     assert.doesNotMatch(all, /[–—]| - /, kind)
     for (const name of templatePlaceholders(t.body)) assert.ok(PLACEHOLDERS.includes(name), `${kind} uses {${name}}`)
   }
-  assert.equal(TEXT_VERSION, "1.0")
+  assert.equal(TEXT_VERSION, "1.1")
 })
 
 test("the template filler refuses unknown and missing placeholders", () => {
@@ -116,4 +116,14 @@ test("no mail of the real list has a leftover placeholder, for a full and a spar
     }
   }
   assert.ok(checked > 300)
+})
+
+test("the position goes only to a provider that asks for it", () => {
+  const person = { ...PERSON, position: "Director" }
+  const asks = renderRequest(person, provider({ asksFor: ["company", "position"] }), "gdpr").body
+  assert.match(asks, /^Company: Examplestone Widgets\nPosition: Director\nCountry: Netherlands$/m)
+  for (const other of [provider(), provider({ asksFor: ["company"] })]) {
+    assert.ok(!renderRequest(person, other, "gdpr").body.includes("Position:"), "no other provider learns the position")
+  }
+  assert.ok(!renderRequest(PERSON, provider({ asksFor: ["position"] }), "plain").body.includes("Position:"), "an empty position line is left out")
 })

@@ -27,7 +27,9 @@ import { isCountryCode } from "./countries.js"
  * @property {string[]} workCountryCodes  where the person works, may be empty
  * @property {string | null} linkedinUrl
  * @property {string | null} company
+ * @property {string | null} position     the person's position at that company; only sent to a provider that asks for it
  * @property {string | null} phone
+ * @property {Record<string, boolean>} scopes  per provider slug: whether the narrow group it holds fits the person
  * @property {MailSettings | null} mail
  */
 
@@ -97,6 +99,15 @@ export function parseProfile(raw) {
   const phone = textOrNull(raw.phone)
   if (phone && !isPhone(phone)) errors.push("The phone number holds characters a phone number does not have")
   const company = textOrNull(raw.company)
+  const position = textOrNull(raw.position)
+  if (position && position.length > 200) errors.push("The position is longer than 200 characters")
+
+  const scopes = {}
+  if (raw.scopes && typeof raw.scopes === "object" && !Array.isArray(raw.scopes)) {
+    for (const [slug, answer] of Object.entries(raw.scopes)) {
+      if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && typeof answer === "boolean") scopes[slug] = answer
+    }
+  }
 
   let mail = null
   if (raw.mail && typeof raw.mail === "object") {
@@ -117,7 +128,7 @@ export function parseProfile(raw) {
   if (errors.length > 0) return { ok: false, errors }
   return {
     ok: true,
-    profile: { version: 1, firstName, lastName, emails, countryCode, workCountryCodes, linkedinUrl, company, phone, mail },
+    profile: { version: 1, firstName, lastName, emails, countryCode, workCountryCodes, linkedinUrl, company, position, phone, scopes, mail },
   }
 }
 

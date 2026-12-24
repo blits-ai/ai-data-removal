@@ -9,7 +9,7 @@
  */
 
 import { countryName, parseCountry } from "../countries.js"
-import { isRegionLeftOut, personCountries } from "../jurisdiction.js"
+import { isRegionLeftOut, isScopeLeftOut, personCountries } from "../jurisdiction.js"
 import { loadProfile } from "../profile.js"
 import { channelLabel } from "../registry.js"
 import { UserError, registryFor } from "./common.js"
@@ -47,7 +47,7 @@ export async function listCommand(ctx) {
     const profile = loadProfile(ctx.files.profile)
     if (!profile) throw new UserError('--mine needs a profile. Run "ai-data-removal setup" first.')
     const countries = personCountries(profile)
-    providers = providers.filter((p) => !isRegionLeftOut(p.regions, countries))
+    providers = providers.filter((p) => !isRegionLeftOut(p.regions, countries) && !isScopeLeftOut(p, profile))
   }
 
   if (flags.json) {
@@ -58,7 +58,7 @@ export async function listCommand(ctx) {
   io.say(`${cut("Provider", 36)} ${cut("Slug", 28)} ${cut("Based in", 16)} ${cut("Reached by", 13)} Address or form`)
   for (const p of providers) {
     const where = p.channel === "form" ? p.formUrl : p.privacyEmail
-    const region = p.regions.length > 0 ? ` (only for ${p.regions.join(", ")})` : ""
+    const region = (p.regions.length > 0 ? ` (only for ${p.regions.join(", ")})` : "") + (p.scope ? " (a narrow group of people only, setup asks)" : "")
     io.say(`${cut(p.name, 36)} ${cut(p.slug, 28)} ${cut(p.countryCode ? countryName(p.countryCode) : "unknown", 16)} ${cut(channelLabel(p), 13)} ${where}${region}`)
   }
   io.say("")

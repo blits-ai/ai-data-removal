@@ -1,9 +1,9 @@
-// Which providers a profile leads to: the jurisdiction rule and the region rule.
+// Which providers a profile leads to: the jurisdiction rule, the region rule and the scope rule.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { inGdprArea, parseCountry } from "../src/countries.js"
-import { isRegionLeftOut, personCountries, requestJurisdiction } from "../src/jurisdiction.js"
+import { isRegionLeftOut, isScopeLeftOut, personCountries, positionFor, requestJurisdiction } from "../src/jurisdiction.js"
 import { buildPlan, planCounts } from "../src/plan.js"
 import { loadRegistry } from "../src/registry.js"
 import { PERSON, US_PERSON, provider } from "./support/helpers.js"
@@ -82,4 +82,40 @@ test("on the real list every provider is reached by mail, by form or left out by
   for (const i of usPlan) {
     if (i.provider.regions.length > 0) assert.equal(i.leftOut, !i.provider.regions.includes("US"))
   }
+})
+
+test("a provider that holds a narrow group of people gets a request only after the person said it fits them", () => {
+  const scope = { text: "people linked to a company registered in Spain", sourceUrl: "https://example.net/privacy" }
+  const narrow = provider({ slug: "es-register", countryCode: "ES", regions: ["ES"], group: "business_information", scope, asksFor: ["company", "position"] })
+  assert.equal(isScopeLeftOut(provider(), {}), false, "a provider without a scope is never left out by it")
+  assert.equal(isScopeLeftOut(narrow, {}), true, "no answer counts as no")
+  assert.equal(isScopeLeftOut(narrow, { scopes: { "es-register": false } }), true)
+  assert.equal(isScopeLeftOut(narrow, { scopes: { "es-register": true } }), false)
+  assert.equal(positionFor(narrow, { position: "Director" }), "Director")
+  assert.equal(positionFor(provider(), { position: "Director" }), "")
+
+  const spain = { ...PERSON, countryCode: "ES", workCountryCodes: [] }
+  const [unasked] = buildPlan(spain, [narrow])
+  assert.deepEqual([unasked.leftOut, unasked.leftOutBy, unasked.scopeOpen, unasked.mail], [true, "scope", true, false])
+  const [declined] = buildPlan({ ...spain, scopes: { "es-register": false } }, [narrow])
+  assert.deepEqual([declined.leftOutBy, declined.scopeOpen, declined.mail], ["scope", false, false])
+  const [confirmed] = buildPlan({ ...spain, scopes: { "es-register": true } }, [narrow])
+  assert.deepEqual([confirmed.leftOut, confirmed.leftOutBy, confirmed.mail], [false, null, true])
+  const [elsewhere] = buildPlan({ ...PERSON, scopes: { "es-register": true } }, [narrow])
+  assert.equal(elsewhere.leftOutBy, "region", "the region rule comes first")
+
+  const counts = planCounts(buildPlan(spain, [narrow, provider()]))
+  assert.deepEqual([counts.leftOut, counts.leftOutByRegion, counts.leftOutByScope, counts.scopeOpen, counts.mails], [1, 0, 1, 1, 1])
+})
+
+test("on the real list Informa D&B gets no mail from someone in Spain who did not say its group fits them", () => {
+  const { registry } = loadRegistry()
+  const informa = registry.providers.find((p) => p.slug === "informa-dnb")
+  assert.equal(informa.group, "business_information")
+  assert.deepEqual(informa.asksFor, ["company", "position"])
+  const spain = { ...US_PERSON, countryCode: "ES" }
+  const item = (person) => buildPlan(person, registry.providers).find((i) => i.provider.slug === "informa-dnb")
+  assert.equal(item(spain).mail, false)
+  assert.equal(item({ ...spain, scopes: { "informa-dnb": true } }).mail, true)
+  assert.equal(item({ ...PERSON, scopes: { "informa-dnb": true } }).leftOutBy, "region")
 })

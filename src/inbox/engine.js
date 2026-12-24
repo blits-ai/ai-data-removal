@@ -16,7 +16,9 @@
  *   use_form        the provider's form is filled in and sent; when that is
  *                   not possible, the fixed text that says the mail stands
  *   needs_identity  the fixed text with the person's details, once
- *   needs_details   the fixed text with the person's details, once
+ *   needs_details   the fixed text with the person's details, once; when they
+ *                   only ask whether to go ahead with the erasure, the fixed
+ *                   yes, once
  *   secure_message  left for the person: the answer waits on the provider's
  *                   own site, often behind a consent screen the tool does not
  *                   accept for anyone
@@ -48,7 +50,7 @@ export function messageKey(message) {
  * @property {"bounce" | "rules" | "ai"} by
  * @property {"reply" | "bounce" | "sender"} via
  * @property {"none" | "mark_bounced" | "open_link" | "send_form" | "reply"} action
- * @property {"use_form" | "needs_identity" | "needs_details" | null} replyKind
+ * @property {"use_form" | "needs_identity" | "needs_details" | "confirm_erasure" | null} replyKind
  * @property {string | null} link          the address to open, for open_link; for send_form the form address the answer names, when it is the provider's own
  * @property {boolean} forPerson           true when the person has to look at it
  * @property {string} note                 a few plain words on what happens
@@ -197,6 +199,17 @@ export async function decide(options) {
         if (c.variant === "page_url") {
           d.forPerson = true
           d.note = "they ask for the address of the page about you on their own site; look it up there and answer their mail with it"
+        } else if (c.variant === "postal_address") {
+          d.forPerson = true
+          d.note = "they ask for your home address, which the tool never gives; answer their mail yourself if you want to, or leave it"
+        } else if (c.variant === "confirm_erasure") {
+          if (mayReply("confirm_erasure")) {
+            planReply("confirm_erasure")
+            d.note = "they ask whether to go ahead with the erasure; the tool answers yes"
+          } else {
+            d.forPerson = true
+            d.note = "they ask again whether to go ahead with the erasure, after the tool's yes"
+          }
         } else if (c.nothingFound && sent.includes("needs_details")) {
           // They had every detail, searched again and still found nothing: that is their answer.
           d.category = "no_data"

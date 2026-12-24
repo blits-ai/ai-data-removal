@@ -21,7 +21,11 @@ export function sayCounts(io, c) {
   io.say(`  ${plural(c.mails, "mail", "mails")} from your own mailbox (${c.mailsGdpr} with the GDPR text, ${c.mailsPlain} with the plain text)`)
   io.say(`  ${plural(c.formsOnly, "web form", "web forms")} you fill in and send yourself (the tool fills ${c.formsOnlyWithRecipe} of them by a tested recipe)`)
   if (c.formsOptional > 0) io.say(`  ${plural(c.formsOptional, "provider also has", "providers also have")} a web form; the mail is enough, the form is optional`)
-  if (c.leftOut > 0) io.say(`  ${plural(c.leftOut, "provider is", "providers are")} left out: their data covers only countries you do not live or work in`)
+  if (c.leftOutByRegion > 0) io.say(`  ${plural(c.leftOutByRegion, "provider is", "providers are")} left out: their data covers only countries you do not live or work in`)
+  if (c.leftOutByScope > 0) {
+    const why = c.scopeOpen > 0 ? 'run "ai-data-removal setup" to say whether that is you' : "you said that is not you"
+    io.say(`  ${plural(c.leftOutByScope, "provider is", "providers are")} left out: ${c.leftOutByScope === 1 ? "it holds" : "they hold"} a narrow group of people only (${why})`)
+  }
 }
 
 /**

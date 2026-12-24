@@ -67,7 +67,12 @@ export async function statusCommand(ctx) {
 
   io.say(`Mails: ${mailsSent.length} of ${mailItems.length} sent, ${mailsOpen.length} still to send${mailsRefused.length ? `, ${mailsRefused.length} refused by the provider's mail server` : ""}.`)
   io.say(`Forms: ${formsDone.length} sent, ${formsOpen.length} form only ${formsOpen.length === 1 ? "provider" : "providers"} still to do.`)
-  if (counts.leftOut) io.say(`${plural(counts.leftOut, "provider is", "providers are")} left out by the region rule.`)
+  if (counts.leftOutByRegion) io.say(`${plural(counts.leftOutByRegion, "provider is", "providers are")} left out by the region rule.`)
+  if (counts.leftOutByScope) {
+    io.say(
+      `${plural(counts.leftOutByScope, "provider is", "providers are")} left out: a narrow group of people only${counts.scopeOpen ? ' (run "ai-data-removal setup" to say whether that is you)' : ""}.`,
+    )
+  }
 
   if (mailsSent.length > 0) {
     io.say("")
