@@ -66,7 +66,11 @@ export function plural(n, one, many) {
   return `${n} ${n === 1 ? one : many}`
 }
 
-/** A date as "10 December 2026". */
-export function longDate(date) {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(date)
+/**
+ * A date as "10 December 2026".
+ * @param {Date} date
+ * @param {string} [timeZone] "UTC" for a date that was worked out in UTC, such as a due date; else the local zone
+ */
+export function longDate(date, timeZone) {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone }).format(date)
 }

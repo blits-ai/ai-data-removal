@@ -9021,13 +9021,19 @@
         }
       ],
       "comesBack": [],
-      "regions": [],
+      "regions": [
+        "GB"
+      ],
+      "scope": {
+        "text": "people who work at a business in the United Kingdom (name, business address, phone number and, for incorporated companies, email address), and people in the United Kingdom on its consumer lists, which are postal only",
+        "sourceUrl": "https://www.selectabase.co.uk/privacy-policy/"
+      },
       "trustedDomains": [
         "selectabase.co.uk"
       ],
       "formRecipe": null,
       "formRecipeNote": null,
-      "checkedOn": "2026-12-08"
+      "checkedOn": "2026-12-29"
     },
     {
       "slug": "signalhire",

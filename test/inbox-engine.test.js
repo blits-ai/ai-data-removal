@@ -575,3 +575,10 @@ test("answers of 24 December that were misread", async () => {
   assert.match(mail.text, /Yes, please go ahead with the erasure/)
   assert.doesNotMatch(mail.text, /\{[a-z_]+\}/)
 })
+
+test("answers of 28 December that were misread", () => {
+  const read = (text) => classifyByRules({ subject: "Request to erase my personal data under Article 17 GDPR", text, links: [] }, { emails: ["jane@example.com", "jane@work.example"], mailbox: "jane@example.com" })
+  assert.equal(read("Dear Ms Doe,\n\nThank you for your request. We searched the systems where we act as data controller using the details you provided, and found no personal data relating to you.\n\nThere is therefore nothing to erase, sell, license or pass on, no sources to report, and no recipients to inform.\n\nIf you have any questions, you can contact us at gdpr@example.com.").category, "no_data")
+  assert.notEqual(read("If we found no personal data relating to you, we will tell you so.").category, "no_data")
+  assert.equal(read("Dear Ms Doe,\n\nwe are referring here to the correspondence regarding this matter.\n\nWe would like to inform you once again that, with the exception of requests from data subjects, we do not store any foreign address data in our marketing files. However, since you refuse to provide us with further information to identify you, we are unable to verify your data record in our marketing files and therefore cannot provide information pursuant to Article 15 of the GDPR.\n\nDue to the excessive nature of your repeated correspondence, and due to your breach of the obligation to cooperate under Article 12(6) of the GDPR, we hereby refuse to further process this matter pursuant to Article 12(5)(b) of the GDPR.\n\nYou have the right to file a complaint with the data protection authority.").category, "refused")
+})

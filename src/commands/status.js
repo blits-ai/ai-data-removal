@@ -80,7 +80,7 @@ export async function statusCommand(ctx) {
     for (const i of mailsSent) {
       const e = lastSent.get(i.provider.slug)
       const at = new Date(e.at)
-      const due = i.textKind === "gdpr" ? `, answer due by ${longDate(oneMonthAfter(at))}${oneMonthAfter(at) < now ? " (passed)" : ""}` : ""
+      const due = i.textKind === "gdpr" ? `, answer due by ${longDate(oneMonthAfter(at), "UTC")}${oneMonthAfter(at) < now ? " (passed)" : ""}` : ""
       io.say(`  ${i.provider.name} <${e.to}> on ${longDate(at)}${due}`)
     }
   }
