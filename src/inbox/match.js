@@ -10,7 +10,10 @@
  *   name    the mail comes from a privacy service that works for the provider,
  *           and its sender name holds the provider's own domain, as in
  *           "Privacy Team at example.com"; or from a shared helpdesk under the
- *           provider's own name, as in support@examplehelp.zendesk.com.
+ *           provider's own name, as in support@examplehelp.zendesk.com; or
+ *           from a privacy center platform that puts the provider's domain in
+ *           front of its own address, as in
+ *           example-com+1234@mail.us.transcend.io.
  *
  * The same rules decide, on the headers alone, which mails the tool reads at
  * all (isCandidate): everything else in the mailbox is never opened.
@@ -23,6 +26,12 @@ const PUBLIC_MAIL_DOMAINS = new Set(["gmail.com", "googlemail.com", "outlook.com
 
 /** Helpdesks that give each customer a name of its own in front of their domain. */
 const HELPDESK_HOST_RE = /^([a-z0-9-]+)\.(zendesk|freshdesk|freshservice|helpscout|gorgias|kayako)\.(com|net)$/i
+
+/**
+ * Privacy center platforms that send for a provider from an address that
+ * starts with the provider's domain, its dots written as dashes.
+ */
+const RELAY_HOST_RE = /^mail\.([a-z]+\.)?transcend\.io$/i
 
 /** A shorter name is too easily the start of somebody else's. */
 const MIN_HELPDESK_NAME = 6
@@ -150,6 +159,24 @@ export function buildMatcher(options) {
     return null
   }
 
+  /** example-com+1234@mail.us.transcend.io: the provider whose domain the address starts with. */
+  function slugForRelay(address, dateIso) {
+    if (!RELAY_HOST_RE.test(domainOf(address))) return null
+    const local = String(address).slice(0, String(address).lastIndexOf("@")).split("+")[0].toLowerCase()
+    if (!local) return null
+    for (const domain of byDomain.keys()) {
+      if (domain.replace(/\./g, "-") !== local) continue
+      const slug = slugForSender(`x@${domain}`, dateIso)
+      if (slug) return slug
+    }
+    return null
+  }
+
+  /** A mail sent for the provider by a service: by sender name, shared helpdesk or privacy center platform. */
+  function slugForService(from, dateIso) {
+    return slugForSenderName(from, dateIso) ?? slugForHelpdesk(from?.address, dateIso) ?? slugForRelay(from?.address, dateIso)
+  }
+
   function slugForThread(message) {
     for (const id of [message.inReplyTo, ...(message.references ?? [])]) {
       const slug = byMessageId.get(bareId(id))
@@ -174,7 +201,7 @@ export function buildMatcher(options) {
       if (slugForThread(header)) return true
       const from = header.from?.address ?? ""
       if (header.hasFailedRecipientsHeader || BOUNCE_SENDER_RE.test(from) || /multipart\/report/i.test(header.contentType ?? "")) return true
-      return slugForSender(from, header.date) !== null || slugForSenderName(header.from, header.date) !== null || slugForHelpdesk(from, header.date) !== null
+      return slugForSender(from, header.date) !== null || slugForService(header.from, header.date) !== null
     },
 
     /**
@@ -196,7 +223,7 @@ export function buildMatcher(options) {
       if (thread) return { slug: thread, via: "reply" }
       const sender = slugForSender(message.from?.address, message.date)
       if (sender) return { slug: sender, via: "sender" }
-      const named = slugForSenderName(message.from, message.date) ?? slugForHelpdesk(message.from?.address, message.date)
+      const named = slugForService(message.from, message.date)
       return named ? { slug: named, via: "name" } : null
     },
   }

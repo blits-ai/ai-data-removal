@@ -509,6 +509,19 @@ test("a shared helpdesk under the provider's own name belongs to the provider", 
   assert.equal(m.isCandidate({ ...from("support@examplecorphelp.zendesk.com"), date: "2026-12-01T10:00:00.000Z" }), false)
 })
 
+test("a privacy center platform that sends under the provider's domain belongs to the provider", () => {
+  const providers = [provider({ slug: "examplecorp", name: "Examplecorp", privacyEmail: "privacy@examplecorp.example", trustedDomains: ["examplecorp.example"] })]
+  const sentEntries = [{ status: "sent", slug: "examplecorp", to: "privacy@examplecorp.example", messageId: "<req-examplecorp@mail.example.com>", at: "2026-12-11T10:30:00.000Z" }]
+  const m = buildMatcher({ sentEntries, providers })
+  const from = (address, date = "2026-12-12T10:00:00.000Z") => ({ from: { name: "Examplecorp Privacy Center", address }, date })
+  const relay = "examplecorp-example+c2a9e018-1ecd-4e14-9c17-f82faf4ce72d@mail.us.transcend.io"
+  assert.equal(m.isCandidate(from(relay)), true)
+  assert.deepEqual(m.match(msg(from(relay))), { slug: "examplecorp", via: "name" })
+  assert.equal(m.isCandidate(from("othercorp-example+1234@mail.us.transcend.io")), false)
+  assert.equal(m.isCandidate(from("examplecorp-example+1234@mail.us.transcend.io.evil.example")), false)
+  assert.equal(m.isCandidate(from(relay, "2026-12-01T10:00:00.000Z")), false, "a mail from before the request is no answer")
+})
+
 test("a provider that has every detail and still finds nothing has answered", async () => {
   const ask = "We have been unable to locate any information associated with your name on our website.\n\nCould you please provide us with the URL or link to the page where you saw your name published?"
   const message = msg({ inReplyTo: "req-alpha@mail.example.com", text: ask })

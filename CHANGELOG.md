@@ -5,6 +5,7 @@
 - Provider list: Selectabase holds only people who work at a business in the United Kingdom and people in the United Kingdom on its postal consumer lists. It now gets a request only from someone in the United Kingdom who says that fits them.
 - The answer rules: "found no personal data relating to you" counts as no data; "we hereby refuse to further process this matter" is a refusal.
 - Fixed: `status` showed a due date one day early in a time zone west of UTC.
+- The inbox now knows a mail from a privacy center platform that sends under the company's domain, as in `example-com+1234@mail.us.transcend.io` (People Data Labs sends its answers this way).
 
 ## 1.2.0 (2026-12-24)
 
